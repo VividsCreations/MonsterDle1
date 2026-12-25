@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<title>Monsterdle</title>
+<meta name="description" content="Guess the D&amp;D 5e monster of the day in 10 tries. Compare ability scores, type, alignment, size, CR and habitat, roll 3D dice, level up and fill your bestiary.">
+<meta property="og:title" content="Monsterdle: the daily D&amp;D monster guessing game">
+<meta property="og:description" content="Guess today's D&amp;D 5e monster in 10 tries. New monster every day at 4 PM Eastern.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="thumb.jpg">
+<meta name="theme-color" content="#2f1d14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4 90 27v46L50 96 10 73V27z' fill='%238b2e2e'/%3E%3Cpath d='M50 22 78 67H22z' fill='%23f6efe0'/%3E%3Ctext x='50' y='60' font-size='22' font-family='Georgia' font-weight='bold' text-anchor='middle' fill='%238b2e2e'%3E20%3C/text%3E%3C/svg%3E">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="A daily D&amp;D 5e monster guessing game in the style of Wordle and Spotle. Players guess a secret monster in ten tries, with each guess compared on ability scores, type, alignment, size, challenge rating and habitat using green, yellow and gray tiles and arrows. Includes a d20 roll animation, hints, character levels, unlockable dice and a monster library with painted parchment art.">
+<style>
+@font-face{font-family:Cinzel;font-weight:600;font-display:swap;src:url("fonts/cinzel-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:Cinzel;font-weight:800;font-display:swap;src:url("fonts/cinzel-latin-800-normal.woff2") format("woff2")}
+:root{--bg:#f6f3ec;--fg:#241f1a;--card:#fff;--bd:#d8d0c0;--g:#3b7d3b;--y:#d9a521;--x:#6b6b6b;--ac:#8b2e2e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1815;--fg:#eee6d8;--card:#27231f;--bd:#443d34;--g:#3f8a3f;--y:#b98a14;--x:#5d5d5d;--ac:#d26a5a}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:15px/1.4 Georgia,"Times New Roman",serif}
+main{max-width:760px;margin:0 auto;padding:12px}
+h1{margin:0;font-size:22px;letter-spacing:1px;color:var(--ac)}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+button{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:4px 10px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin:8px 0}
+.stats{display:flex;justify-content:space-around;text-align:center}
+.stats b{display:block;font-size:20px}
+.scroll{overflow-x:auto}
+.grid{display:grid;grid-template-columns:minmax(84px,1.6fr) repeat(6,minmax(34px,.7fr)) repeat(5,minmax(52px,1fr));gap:3px;min-width:560px;margin-bottom:3px}
+.c{position:relative;min-height:38px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;border-radius:4px;padding:2px;color:#fff;background:var(--x);overflow-wrap:normal;hyphens:auto;line-height:1.15}
+.c.sm{font-size:9.5px;letter-spacing:-.2px}
+.c.green,.c.yellow,.c.gray{background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.07));box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);font-weight:600;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.c.n{gap:4px}
+@media(max-width:600px){.scroll{overflow:visible}.grid{grid-template-columns:repeat(30,minmax(0,1fr));min-width:0;row-gap:3px;margin-bottom:8px}.grid>.c:nth-child(1){grid-column:span 30;min-height:30px}.grid>.c:nth-child(n+2):nth-child(-n+7){grid-column:span 5}.grid>.c:nth-child(n+8){grid-column:span 6}.grid:first-child>.c:nth-child(1){display:none}.c{font-size:11px}.c.sm{font-size:10px}}
+.c.yellow{color:#241f1a;text-shadow:none}
+.c .tg{display:block;font-size:8.5px;font-weight:400;opacity:.85;line-height:1.1}
+.c .cv{display:flex;flex-direction:column;align-items:center}
+.c.h{background:none;color:var(--fg);font-weight:bold;min-height:20px}
+.c.n{background:var(--card);color:var(--fg);border:1px solid var(--bd);justify-content:flex-start;padding-left:5px;font-weight:bold}
+.c.green{background:var(--g)}.c.yellow{background:var(--y)}.c.gray{background:var(--x)}
+.c i{font-style:normal;font-weight:bold;margin-left:2px}
+.cb .c.green::after{content:"\2605"}.cb .c.yellow::after{content:"\25B2"}.cb .c.gray::after{content:"\25CF"}
+.cb .c::after{position:absolute;top:1px;right:3px;font-size:11px}
+.cb .c.n::after,.cb .c.h::after{content:none}
+.sw{position:relative}
+input{width:100%;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)}
+ul{list-style:none;margin:2px 0 0;padding:0;position:absolute;z-index:5;left:0;right:0;background:var(--card);border:1px solid var(--bd);border-radius:6px;max-height:220px;overflow:auto}
+li{padding:8px 10px;cursor:pointer}li:hover,li.s{background:var(--bd)}
+.msg{font-weight:bold;text-align:center}
+.hint{border-left:4px solid var(--y)}
+.legend{font-size:12px;opacity:.85}
+main{position:relative;z-index:1}
+body{background-image:radial-gradient(circle at 15% 0,rgba(139,46,46,.12),transparent 40%),radial-gradient(circle at 90% 100%,rgba(217,165,33,.12),transparent 40%);background-attachment:fixed}
+.deco svg{position:fixed;color:var(--ac);opacity:.08;z-index:0;pointer-events:none}
+.logo{display:flex;align-items:center;gap:8px}.logo svg{width:34px;height:34px;color:var(--ac);transition:transform .7s}.logo:hover svg{transform:rotate(360deg)}
+#roll{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:50}
+#roll .dd{position:relative;width:120px;height:120px;color:var(--ac);--dfill:var(--card)}
+#roll .dd svg{width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+#roll .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:bold 34px Georgia,serif;color:var(--fg)}
+#roll.go .dd{animation:roll .95s ease-out both}
+@keyframes roll{0%{transform:translateY(-160px) rotate(0) scale(.4);opacity:0}25%{opacity:1}70%{transform:translateY(0) rotate(540deg) scale(1.05)}100%{transform:rotate(720deg) scale(1);opacity:1}}
+#roll[hidden]{display:none}#roll.go,#roll.intro{pointer-events:auto;cursor:pointer}
+#fxc{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0}
+#roll .dd,#roll .lbl{z-index:1}
+#roll::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 50%,rgba(14,8,4,.38) 0,rgba(14,8,4,.55) 40%,rgba(14,8,4,.72) 100%);opacity:0;transition:opacity .4s;z-index:0}
+#roll.go::before{opacity:1}#roll.crit::before{background:radial-gradient(circle at 50% 50%,rgba(70,40,10,.4) 0,rgba(14,8,4,.6) 45%,rgba(14,8,4,.78) 100%)}#roll.intro::before{opacity:0}
+#roll .dd.ic{width:150px;height:150px}#roll .dd.ic .dimg{filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+#roll .dd.ic .n{inset:auto;left:50%;bottom:-26px;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;background:#1a1410;border:3px solid #ffc247;font-size:24px;color:#ffd58a!important;opacity:0;transition:opacity .25s}
+#roll.mid .dd.ic .n{opacity:1}
+#roll .dd.d3{animation:none!important;filter:none!important}
+#roll .dd.d3 svg{display:none}
+#roll .dd.d3 .d3c{position:absolute;left:0;top:0;z-index:2;filter:drop-shadow(0 12px 14px rgba(0,0,0,.45));transition:opacity .35s}
+#roll .dd.d3 .dimg{z-index:1;opacity:0;transition:opacity .3s;filter:none}
+#roll .dd.d3.bd .dimg{opacity:1}
+#roll .dd.d3.film-on .d3c{opacity:0}
+#roll .dd.d3 .n{inset:auto;left:50%;bottom:-26px;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;background:#1a1410;border:3px solid #ffc247;font-size:24px;color:#ffd58a;opacity:0;transition:opacity .25s;z-index:3}
+#roll.mid .dd.d3 .n{opacity:1}
+#roll.crit .dd.d3 .d3c{filter:drop-shadow(0 0 22px gold) drop-shadow(0 12px 14px rgba(0,0,0,.45))}
+#roll.out{opacity:0;transition:opacity .8s}
+#roll.intro .n,#roll.intro .lbl{opacity:0!important}
+#roll.intro .dd{animation:introIn .9s ease-out both}
+@keyframes introIn{from{transform:translateY(-30px) scale(.85);opacity:0}to{transform:none;opacity:1}}
+#lib{width:min(96vw,900px);max-height:88vh}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:8px}
+.lc{border:1px solid var(--bd);border-radius:8px;padding:8px}.lc p{margin:4px 0 0;font-size:13px}
+.ab{display:flex;gap:4px;flex-wrap:wrap;font-size:11px;margin:4px 0}.ab span{background:var(--bd);border-radius:4px;padding:1px 4px}.ab b{margin-left:3px}
+footer a{color:inherit}
+main{padding-bottom:80px}
+#dock{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;z-index:40;max-width:calc(100vw - 20px)}
+#dock button{box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#sub{width:min(96vw,560px);max-height:90vh;padding:0 14px 14px}
+#sub label{display:block;margin:6px 0;font-size:13px}
+#sub input,#sub select,#sub textarea{width:100%;font:inherit;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)}
+#sub .row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#sub .chk{display:flex;gap:6px;align-items:flex-start;margin:3px 0}#sub .chk input{width:auto;margin-top:3px}
+#so{display:grid;grid-template-columns:repeat(2,1fr);gap:0 8px}
+.tabs{display:flex;gap:6px;margin:10px 0}.tabs button{flex:1;padding:8px 4px}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#inw{position:sticky;top:6px;z-index:8;background:var(--bg);padding:4px 0;box-shadow:0 8px 8px -8px rgba(0,0,0,.35)}
+.hint{background:linear-gradient(135deg,var(--card),color-mix(in srgb,var(--card) 78%,#c9a15a));border:1px solid var(--bd);border-left:4px solid var(--y);box-shadow:inset 0 0 14px rgba(150,100,30,.12),0 2px 6px rgba(0,0,0,.12);font-style:italic}
+.hint.new{animation:unroll .7s ease both;transform-origin:top}
+@keyframes unroll{from{opacity:0;transform:scaleY(.15)}to{opacity:1;transform:none}}
+:root[data-theme="dark"]{--bg:#1b1815;--fg:#eee6d8;--card:#27231f;--bd:#443d34;--g:#3f8a3f;--y:#b98a14;--x:#5d5d5d;--ac:#d26a5a}
+#strip{display:none}
+@media(max-width:819px){#strip{display:flex;justify-content:center;gap:10px;height:96px;margin:6px 0}#strip img{height:96px;max-width:30%;object-fit:contain;opacity:0;transition:opacity 1.2s;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}#strip img.on{opacity:1}}
+#shr{width:min(96vw,560px);padding:0 14px 14px;max-height:92vh}#shr img{width:100%;border-radius:8px;margin:8px 0}
+.note{border:1px solid var(--bd);border-left:3px solid var(--y);border-radius:6px;padding:6px 8px;margin:8px 0;font-size:12px}
+#dock button[aria-pressed="false"]{opacity:.6}
+.lh button.x{padding:8px 14px}
+#set input[type=checkbox],#sub input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:0}
+#set .chk{align-items:center;padding:6px 0}#set small{opacity:.8}
+.srow{display:flex;gap:8px;margin-top:8px}.srow button{flex:1;padding:10px 8px}
+#set textarea{min-height:70px}
+#s-reset{width:100%;padding:10px;border-color:#b91c1c;color:#b91c1c}
+@media(max-width:600px){
+ #dock .lb{display:none}#dock button{padding:9px 13px;font-size:20px;border-radius:10px}
+ h1{font-size:18px;letter-spacing:2px}.logo svg{width:28px;height:28px}
+ header>div:last-child button{padding:6px 10px}
+ #set,#sub,#lib,#rev,#lock,#dlg{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:14px 14px 0 0;max-height:92vh}
+ #set,#sub,#lib{padding:0 14px 18px}
+ #set .chk,#sub .chk{align-items:flex-start}
+ .tabs button{font-size:14px;padding:10px 2px}
+ .card{padding:8px}
+}
+.hero{display:flex;gap:10px;align-items:center;margin:8px 0}
+.lc.lock{opacity:.8;text-align:center}.sil{filter:brightness(0) opacity(.5)}.lq{font-size:48px;line-height:1.4}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin:6px 0}
+.cs{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-size:12px;text-align:center}
+.cs svg{width:34px;height:34px}.cs small{font-size:10px;opacity:.8;min-height:12px}.cs.on{outline:2px solid var(--y)}.cs.lk{opacity:.45;cursor:default}
+.fsw{width:30px;height:30px;border-radius:50%;border:3px double}
+body.rm .ember,body.rm .dragon,body.rm .deco{display:none}
+body.rm *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+body.lt{font-size:18px}body.lt .c{font-size:13px}body.lt .legend{font-size:14px}body.lt button{font-size:16px}
+#set{width:min(96vw,460px);padding:0 14px 14px;max-height:90vh}
+#set textarea{width:100%;font:inherit;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg);margin-top:6px}
+#set .chk{display:flex;gap:8px;align-items:flex-start;margin:10px 0}#set .chk input{margin-top:4px}#set hr{border:0;border-top:1px solid var(--bd);margin:12px 0}
+.dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.dd.art{width:221px!important;height:267px!important}
+.dd.art .dimg{filter:drop-shadow(0 0 14px rgba(255,200,110,.5))}
+#roll.go .dd.film{animation-name:rollf}
+@keyframes rollf{0%{transform:translateY(-170px) scale(.5);opacity:0}20%{opacity:1}55%{transform:translateY(0) scale(1.04)}68%{transform:translateY(-22px) scale(1)}80%{transform:translateY(0) scale(1)}90%{transform:translateY(-6px)}100%{transform:none;opacity:1}}
+#roll .dd.film.wide{width:min(94vw,440px)!important;height:calc(min(94vw,440px)*.75)!important}
+.dd.film.wide .dimg{filter:drop-shadow(0 0 16px rgba(255,120,40,.35))}
+.dd.film .dimg{filter:drop-shadow(0 10px 14px rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(255,170,60,.35))}
+#roll .dd.art ~ .lbl{margin-top:40px}
+#roll .dd.art .n{inset:auto;left:50%;bottom:-24px;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;background:#1a1410;border:3px solid #ffc247;font-size:24px;opacity:0;transition:opacity .25s}
+#roll.mid .dd.art .n{opacity:1}
+.dd.cosmic svg{animation:hue 3s linear infinite}@keyframes hue{from{filter:drop-shadow(0 6px 10px rgba(0,0,0,.35)) hue-rotate(0)}to{filter:drop-shadow(0 6px 10px rgba(0,0,0,.35)) hue-rotate(360deg)}}
+.av{width:76px;height:76px;border-radius:50%;border:3px double var(--ac);display:flex;align-items:center;justify-content:center;font-size:38px;background:var(--card);overflow:hidden;flex:none}.av img{width:100%;height:100%;object-fit:cover}
+.xpbar{height:10px;border-radius:6px;background:var(--bd);overflow:hidden;margin:4px 0}.xpbar>i{display:block;height:100%;background:var(--y);transition:width .6s}
+.row2{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.row2 input:not([type=file]),.row2 select{flex:1;min-width:120px;font:inherit;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)}
+.th{width:28px;height:28px;object-fit:contain;margin-right:4px;flex:none}
+.lim{display:block;margin:0 auto 6px;max-width:100%;max-height:170px;object-fit:contain}
+.pic.big{width:auto;height:auto;font-size:0}.pic.big img{max-width:100%;max-height:260px;border-radius:0}
+#lib{padding:0 14px 14px}.lh{position:sticky;top:0;background:var(--card);padding:12px 0 6px;z-index:3;border-bottom:1px solid var(--bd)}
+.lh button.x{font-weight:bold;background:var(--ac);color:#fff;border-color:var(--ac)}
+#soon{max-width:380px}#priv{max-width:480px}#rev{width:min(94vw,520px);text-align:center;max-height:90vh}#lock{max-width:380px;text-align:center}
+.pic{font-size:78px;line-height:1;margin:6px auto;position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center;color:var(--ac);--dfill:var(--card)}
+.pic svg{position:absolute;inset:0;width:100%;height:100%;opacity:.3}.pic img{position:relative;max-width:100%;max-height:150px;border-radius:8px}
+#rev.in .pic{animation:pop2 .8s ease both}@keyframes pop2{from{transform:scale(.1) rotate(-240deg);opacity:0}}
+h1,h2,h3{font-family:Cinzel,Georgia,serif}h1{letter-spacing:3px;font-size:24px}
+header{border-bottom:2px double var(--bd);padding-bottom:8px;flex-wrap:wrap}header>div:last-child{display:flex;gap:6px;flex-wrap:wrap}
+.card{border-left:3px solid var(--ac)}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 2px 0 var(--bd)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 130px rgba(90,40,10,.28);z-index:0}
+#roll{flex-direction:column;gap:10px}
+.lbl{font:800 32px Cinzel,Georgia,serif;color:var(--y);text-shadow:0 2px 8px rgba(0,0,0,.6);opacity:0;transition:opacity .3s}
+#roll.crit .lbl,#roll.fail .lbl{opacity:1}#roll.fail .lbl{color:var(--x)}
+#roll.crit .dd{filter:drop-shadow(0 0 22px gold)}
+.sp{position:fixed;left:50%;top:50%;width:8px;height:8px;background:gold;border-radius:50%;z-index:60;pointer-events:none;animation:spk 1.4s ease-out forwards}@keyframes spk{to{transform:translate(var(--x),var(--y));opacity:0}}
+.ember{position:fixed;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#f59e0b;opacity:0;animation:rise linear infinite;z-index:0;pointer-events:none}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.8}100%{transform:translate(40px,-105vh);opacity:0}}
+.dragon{position:fixed;top:14%;left:-160px;width:130px;color:var(--ac);opacity:.3;z-index:0;pointer-events:none;animation:fly 44s linear 5s infinite}
+@keyframes fly{0%{transform:translate(0,0)}25%{transform:translate(30vw,-30px)}50%{transform:translate(65vw,20px)}75%{transform:translate(100vw,-20px)}100%{transform:translate(125vw,10px)}}
+.dragon .w{transform-origin:62px 30px;animation:flap .5s ease-in-out infinite alternate}@keyframes flap{from{transform:rotate(-12deg)}to{transform:rotate(18deg)}}
+main.shake{animation:shk .5s}
+.side{position:fixed;top:0;bottom:0;width:calc((100vw - min(760px,100vw - 260px))/2 - 12px);max-width:230px;display:none;flex-direction:column;justify-content:space-around;align-items:center;padding:12px 0;color:var(--ac);opacity:1;z-index:0;pointer-events:none;overflow:hidden}
+.side.l{left:6px}.side.r{right:6px}
+@media(min-width:820px){.side{display:flex}main{max-width:min(760px,calc(100vw - 260px))}}
+.slot{margin:0;opacity:0;transition:opacity 1.2s ease;display:flex;flex-direction:column;align-items:center;max-width:100%}
+.slot.on{opacity:1}
+.slot img{max-width:100%;max-height:22vh;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));animation:bob 6s ease-in-out infinite}
+.slot:nth-child(2) img{animation-delay:-2s}.slot:nth-child(3) img{animation-delay:-4s}
+.slot figcaption{font:600 12px Cinzel,Georgia,serif;letter-spacing:1px;color:var(--ac);margin-top:6px;padding:2px 10px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);text-align:center}
+.side *{transform-box:fill-box}
+@keyframes lunge{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
+@keyframes lungeR{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes chomp{0%,100%{transform:rotate(0)}50%{transform:rotate(28deg)}}
+@keyframes wob{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.96)}}
+@keyframes axe{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(35deg)}}
+.lg1{animation:lunge 1.2s ease-in-out infinite}.lg2{animation:lungeR 1.2s ease-in-out infinite}
+.sw1{transform-origin:center bottom;animation:sway 3s ease-in-out infinite}
+.bb{animation:bob 2.4s ease-in-out infinite}
+.wb{transform-origin:center bottom;animation:wob 2s ease-in-out infinite}
+.lid{transform-box:view-box;transform-origin:90px 42px;animation:chomp 1.4s ease-in-out infinite}
+.nk{transform-box:view-box;transform-origin:60px 82px;animation:sway 3s ease-in-out infinite}
+.axe{transform-box:view-box;transform-origin:76px 62px;animation:axe 1.6s ease-in-out infinite}@keyframes shk{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.grid.new .c{animation:pop .45s ease both}
+.grid.new .c:nth-child(2){animation-delay:.04s}.grid.new .c:nth-child(3){animation-delay:.08s}.grid.new .c:nth-child(4){animation-delay:.12s}.grid.new .c:nth-child(5){animation-delay:.16s}.grid.new .c:nth-child(6){animation-delay:.2s}.grid.new .c:nth-child(7){animation-delay:.24s}.grid.new .c:nth-child(n+8){animation-delay:.3s}
+@keyframes pop{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:10px;max-width:460px;line-height:1.5}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.bar2{display:flex;align-items:center;gap:6px;font-size:12px;margin:2px 0}.bar2>span{width:14px}.bar2>div{background:var(--g);color:#fff;padding:1px 4px;border-radius:3px;min-width:18px}
+#end{line-height:1.7}
+footer{text-align:center;font-size:11px;opacity:.6;margin:14px 0}
+/* ===== Polish layer ===== */
+:root{--gold:#b8892b;--leather:#2f1d14;--leather2:#43291b;--ink:#3a2a20;--rad:10px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--gold:#d8ad55;--ink:#d9cbb4}}
+:root[data-theme="dark"]{--gold:#d8ad55;--ink:#d9cbb4}
+body{font-size:15.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button{border-radius:8px;transition:background .15s,border-color .15s,transform .15s}
+button:hover:not(:disabled){transform:none;box-shadow:none;border-color:color-mix(in srgb,var(--ac) 45%,var(--bd))}
+.nb{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:14px;line-height:1}
+.nb.sm{padding:5px 10px;font-size:13px}.nb.sm .ic{width:15px;height:15px}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border-radius:50%}
+/* header: a leather band with gold tooling */
+header{position:relative;margin:4px 0 6px;padding:10px 14px;border:0;border-radius:12px;background:linear-gradient(180deg,var(--leather2),var(--leather));box-shadow:inset 0 0 0 1px rgba(216,173,85,.35),inset 0 0 0 4px var(--leather),inset 0 0 0 5px rgba(216,173,85,.22),0 10px 24px -14px rgba(40,20,8,.8);color:#f3e6c8;flex-wrap:nowrap}
+header h1{font:800 25px/1 Cinzel,Georgia,serif;letter-spacing:.09em;color:#ecc979;text-shadow:0 1px 0 #000,0 0 18px rgba(236,180,90,.25)}
+header .logo svg{color:#ecc979!important;--dfill:transparent!important;filter:drop-shadow(0 0 6px rgba(236,180,90,.35))}
+header nav{display:flex;gap:6px}
+header .nb{background:rgba(255,240,210,.06);border:1px solid rgba(236,201,121,.35);color:#f3e6c8}
+header .nb:hover:not(:disabled){background:rgba(255,240,210,.14);border-color:#ecc979}
+header .nb.locked .ic{color:#ecc979}
+.soon{font-style:normal;font-size:10px;line-height:1;padding:3px 6px;border-radius:99px;background:#ecc979;color:#2f1d14;font-weight:bold}
+#subb{opacity:.85}
+@media(max-width:600px){header{padding:8px 10px}header h1{font-size:19px;letter-spacing:.06em}header .nb span{display:none}header .nb{padding:8px 9px}header .nb .soon{display:none}header .logo svg{width:26px;height:26px}}
+/* dock */
+#dock{gap:8px}#dock button{width:46px;height:46px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--card);box-shadow:0 6px 16px -6px rgba(40,20,8,.55)}
+#dock .ic{width:21px;height:21px}#dock button[aria-pressed="false"]{opacity:.55}
+@media(max-width:600px){#dock button{padding:0;font-size:inherit;border-radius:50%}}
+/* day bar */
+.bar{margin:12px 0 8px}#dlab{font:600 17px Cinzel,Georgia,serif;letter-spacing:.04em}
+/* cards */
+.card{border:1px solid var(--bd);border-radius:var(--rad);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 8px 20px -16px rgba(60,30,10,.6);padding:10px 12px}
+.card.legend{border-left:1px solid var(--bd);display:block}
+.hint{border-left:4px solid var(--gold)}
+#flav{font-size:13px;opacity:.75;margin:8px 0 2px}
+/* the guess input */
+#inw{border-radius:10px}#in{font-size:16px;padding:11px 12px;border:2px solid var(--ink);border-radius:10px;box-shadow:inset 0 2px 4px rgba(0,0,0,.08)}
+#in:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
+.c.h{font:600 11px Cinzel,Georgia,serif;letter-spacing:.05em;opacity:.8}
+.c{border-radius:6px}
+/* shine sweep across new green tiles */
+.c.green{overflow:hidden}
+.grid.new .c.green::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:shine 1s .5s ease-out forwards;pointer-events:none}
+@keyframes shine{to{transform:translateX(120%)}}
+/* character sheet */
+.sheet{padding:0;overflow:hidden;border-left:1px solid var(--bd)}
+.sheet>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 92%,var(--gold)),var(--card))}
+.sheet>summary::-webkit-details-marker{display:none}
+.sumt{display:flex;flex-direction:column;min-width:0;flex:1}.sumt b{font:600 16px Cinzel,Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sumt small{opacity:.75;font-size:12.5px}
+.sumx{display:flex;flex-direction:column;align-items:flex-end;width:120px;font-size:11.5px;opacity:.85}.sumx .xpbar{width:100%}
+.chev{width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 4px;transition:transform .25s;opacity:.6}
+.sheet[open] .chev{transform:rotate(225deg);margin-bottom:-4px}
+@media(max-width:480px){.sumx{width:76px}}
+.ctabs{display:flex;gap:2px;border-bottom:1px solid var(--bd);padding:0 8px;overflow-x:auto}
+.ctabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 10px 8px;font:600 13px Cinzel,Georgia,serif;letter-spacing:.03em;white-space:nowrap;opacity:.7}
+.ctabs button[aria-selected="true"]{border-bottom-color:var(--ac);opacity:1;color:var(--ac)}
+.sheet [data-p]{padding:12px}
+.av{border:3px solid var(--fr,var(--ac));box-shadow:0 0 0 2px var(--card),0 0 0 4px color-mix(in srgb,var(--fr,var(--ac)) 60%,transparent),0 0 14px color-mix(in srgb,var(--fr,var(--ac)) 55%,transparent);color:#fbf3df;font-size:0}
+.crest{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.hero{gap:16px;align-items:center;margin:2px 0 12px}
+.plate{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.fld{display:flex;flex-direction:column;min-width:0}.fld span{border-bottom:1px solid var(--ink);padding:0 2px 2px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fld.big span{font:600 20px Cinzel,Georgia,serif}
+.fld label{font-size:10.5px;font-style:italic;opacity:.65;padding:2px 2px 0}
+.frow{display:grid;grid-template-columns:1.3fr .6fr 1fr;gap:10px}
+.xpbar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--bd) 80%,transparent);box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
+.xpbar>i{background:linear-gradient(90deg,#a8741c,#e9c46a);position:relative;overflow:hidden;border-radius:99px}
+.xpbar>i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:translateX(-100%);animation:xpshine 3.5s 1s ease-in-out infinite}
+@keyframes xpshine{60%,100%{transform:translateX(100%)}}
+.xpbar.big{height:11px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:4px 0 12px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(3,1fr)}}
+.sb{border:2px solid var(--ink);border-radius:12px 12px 22px 22px/12px 12px 14px 14px;padding:6px 4px 7px;text-align:center;display:flex;flex-direction:column;align-items:center;background:var(--card)}
+.sb b{font:800 21px Cinzel,Georgia,serif;line-height:1.1}.sb span{font-size:11px;opacity:.75;line-height:1.2}
+.bar2>div{background:linear-gradient(90deg,var(--g),color-mix(in srgb,var(--g) 75%,#fff));border-radius:4px}
+.cgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.cs{position:relative;padding:10px 6px 8px;border-radius:10px;gap:4px}
+.cs img,.cs svg{width:56px;height:56px;object-fit:contain;transition:transform .3s}
+.cs:hover:not(.lk) img{transform:rotate(-12deg) scale(1.08)}
+.cs.on{outline:0;border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 6px 14px -8px rgba(184,137,43,.9)}
+.cs.lk{opacity:1}.cs.lk img,.cs.lk svg,.cs.lk .fsw{filter:grayscale(1) brightness(.75);opacity:.45}.cs.lk>span{opacity:.6}
+.cs small{font-size:10.5px;line-height:1.25}
+.tagan{position:absolute;top:5px;right:5px;font-style:normal;font-size:9px;padding:2px 5px;border-radius:99px;background:var(--ac);color:#fff}
+.fsw{width:44px;height:44px;border:3px solid var(--fr);box-shadow:0 0 0 2px var(--card),0 0 0 4px color-mix(in srgb,var(--fr) 60%,transparent),0 0 12px var(--fr)}
+.tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}.tr .legend{margin-right:4px}
+.tr select{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg)}
+.edit .fl{display:block;margin:0 0 14px;font-weight:bold;font-size:13px}.edit input{margin-top:4px;font-weight:normal}
+.clsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin-top:6px;font-weight:normal}
+.clb{display:flex;align-items:center;gap:8px;padding:5px 8px 5px 5px;text-align:left;font-size:13px}
+.clb .cm{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fbf3df;flex:none}
+.clb.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.bar2{margin:2px 0;font-size:11px}.bar2>div{padding:0 5px;line-height:15px}.edit .fl small{font-weight:normal}
+/* dialogs */
+dialog{border-radius:14px;box-shadow:0 30px 60px -20px rgba(20,10,4,.7)}
+dialog[open]{animation:dlgIn .22s ease-out}@keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
+dialog::backdrop{background:rgba(25,14,8,.55);backdrop-filter:blur(2px)}
+.lh h3{font-size:18px;letter-spacing:.03em}
+footer{opacity:.7;line-height:1.55;max-width:620px;margin:22px auto 10px}
+footer .flinks{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+body.rm dialog[open]{animation:none}
+</style>
+</head>
+<body>
+<noscript><p style="padding:16px;font:16px Georgia,serif">Monsterdle needs JavaScript turned on to play.</p></noscript>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20M8 7h8M8 11h6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.6"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2.5v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+<symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4.2 4.2 0 0 1 0 6M19 6.3a8 8 0 0 1 0 11.4"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.3M12 17.6v.4"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol></defs><symbol id="d20" viewBox="0 0 100 100"><path d="M50 4 90 27v46L50 96 10 73V27z" fill="var(--dfill,none)" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M50 22 78 67H22zM50 4v18M90 27 78 67M10 27l12 40M22 67 50 96 78 67M90 73 78 67M10 73l12-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol></svg>
+<div class="deco" aria-hidden="true"><svg style="top:8%;left:-20px;width:120px;transform:rotate(-18deg)"><use href="#d20"/></svg><svg style="top:38%;right:-26px;width:150px;transform:rotate(24deg)"><use href="#d20"/></svg><svg style="bottom:6%;left:6%;width:90px;transform:rotate(40deg)"><use href="#d20"/></svg><svg style="bottom:20%;right:10%;width:70px;transform:rotate(-30deg)"><use href="#d20"/></svg></div>
+<header><div class="logo"><svg><use href="#d20"/></svg><h1>Monsterdle</h1></div><nav aria-label="Main"><button id="libb" class="nb"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span>Library</span></button><button id="subb" class="nb" aria-label="Submit (coming soon)"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>Submit</span><em class="soon">Soon</em></button><button id="setb" class="nb" aria-label="Settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></button></nav></header>
+<div id="dock"><button id="mus" aria-pressed="false" aria-label="Music" title="Music"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg></button><button id="snd" aria-pressed="true" aria-label="Sound effects" title="Sound effects"><svg class="ic" aria-hidden="true"><use href="#i-spk"/></svg></button></div>
+<div id="flav" class="legend" style="text-align:center;font-style:italic;margin-top:6px"></div>
+<div id="strip" aria-hidden="true"></div>
+<div class="bar"><button id="prev" class="ib" aria-label="Previous day"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button><b id="dlab"></b><button id="next" class="ib" aria-label="Next day"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+<details class="card sheet" id="csd"><summary id="cssum"></summary>
+<div class="ctabs" role="tablist" aria-label="Character sheet"><button role="tab" data-t="ov" aria-selected="true">Overview</button><button role="tab" data-t="dice" aria-selected="false">Dice</button><button role="tab" data-t="fr" aria-selected="false">Frames</button><button role="tab" data-t="ed" aria-selected="false">Edit character</button></div>
+<div data-p="ov"><div id="hero"></div><div class="stats" id="stats"></div><div id="dist"></div></div>
+<div data-p="dice" hidden><div id="cosm"></div></div><div data-p="fr" hidden><div id="cosf"></div></div><div data-p="ed" hidden><div id="hedit"></div></div></details>
+<div class="card legend"><div style="display:flex;justify-content:space-between;align-items:center"><span id="prog"></span><button id="how" class="nb sm"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>How to play</span></button><button id="rulesb" class="nb sm">Full rules</button></div><div id="reset" style="margin-top:4px"></div></div>
+<div id="hints"></div>
+<div class="sw" id="inw"><input id="in" placeholder="Type a monster name…" autocomplete="off" aria-label="Guess a monster" role="combobox" aria-autocomplete="list" aria-controls="sug"><ul id="sug" role="listbox" hidden></ul><div class="legend" style="display:flex;justify-content:space-between;gap:8px;margin-top:3px"><span id="inmsg" hidden></span><button type="button" id="mlistb" class="nb sm" style="margin-left:auto"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>Monster list</span></button></div></div>
+<div id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></div>
+<div class="msg card" id="msg" hidden></div>
+<div class="scroll"><div id="board"></div></div>
+<div id="end" class="card" hidden></div>
+<footer><p>Unofficial fan game. Not affiliated with or endorsed by Wizards of the Coast.</p><p>Your progress is saved in this browser, and there are no accounts. Use Settings to back it up. <a href="#" id="privb">Privacy</a>. 3D dice made with <a href="lib/three-LICENSE.txt" target="_blank" rel="noopener">three.js (MIT license)</a>.</p><p>This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p></footer>
+<div id="roll" hidden><div class="dd"><img class="dimg" alt="" hidden><svg><use href="#d20"/></svg><span class="n">20</span></div><div class="lbl"></div></div>
+<div class="side l" aria-hidden="true"><figure class="slot"><img alt="" decoding="async"><figcaption></figcaption></figure><figure class="slot"><img alt="" decoding="async"><figcaption></figcaption></figure><figure class="slot"><img alt="" decoding="async"><figcaption></figcaption></figure></div>
+<div class="side r" aria-hidden="true"><figure class="slot"><img alt="" decoding="async"><figcaption></figcaption></figure><figure class="slot"><img alt="" decoding="async"><figcaption></figcaption></figure><figure class="slot"><img alt="" decoding="async"><figcaption></figcaption></figure></div>
+<svg class="dragon" viewBox="0 0 120 60" aria-hidden="true"><g fill="currentColor"><path class="w" d="M56 32C50 12 64 2 90 4 78 10 72 18 74 31Z"/><path class="w" opacity=".7" d="M50 34C40 52 52 58 72 56 64 50 62 44 64 36Z"/><path d="M28 36C45 28 72 28 90 34 98 36 106 33 112 27L118 30 110 38C102 44 92 44 86 41 66 45 46 45 30 41 20 42 12 50 3 46 12 38 22 36 28 36Z"/></g></svg>
+<dialog id="lib"><div class="lh"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Monster Library</h3><form method="dialog"><button class="x">✕ Close</button></form></div><div style="display:flex;gap:6px;margin-top:8px"><input id="lq" placeholder="Search monsters…"><select id="lt" style="font:inherit;padding:6px"></select><select id="lf" style="font:inherit;padding:6px"><option value="">All</option><option value="found">Discovered</option><option value="missing">Undiscovered</option></select></div><div id="lprog" style="margin-top:6px"></div></div><div class="lg" id="ll"></div></dialog>
+<dialog id="rev"><div id="revc"></div><form method="dialog" style="margin-top:8px"><button>Continue</button> <button type="button" onclick="$('rev').close();openLib()">Open Library</button> <button type="button" onclick="$('rev').close();openShare()">📤 Share</button></form></dialog>
+<dialog id="sub"><div class="lh"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">✉ Submit to Monsterdle</h3><form method="dialog"><button class="x">✕ Close</button></form></div></div>
+<p class="legend">Share a creature idea, music or artwork. Nothing goes live automatically: every submission is reviewed first.</p>
+<div class="note"><b>Rights:</b> By submitting, the creator grants Monsterdle the rights to use the submitted asset on the website and associated platforms.</div>
+<div class="tabs"><button data-k="creature" class="on">🐉 Creature</button><button data-k="music">🎵 Music</button><button data-k="art">🎨 Artwork</button></div>
+<div id="s-creature">
+<div class="note">⚠ <b>No copyrighted or licensed creatures.</b> Only submit original creatures, or creatures from the open SRD 5.1. Stats, hints and descriptions are handled on our end.</div>
+<label>Creature name<input id="cn" maxlength="60" placeholder="e.g. Moss Wraith"></label>
+<label class="chk"><input type="checkbox" id="cr-ok"><span>I confirm this creature is original or from the open SRD 5.1, and is not copyrighted or licensed.</span></label>
+</div>
+<div id="s-music" hidden>
+<div class="note">🎵 <b>Credit guarantee:</b> If your music is used, you will always be credited by name.</div>
+<label>Track title<input id="mt" maxlength="80"></label>
+<label>Name to credit (artist or creator)<input id="mc" maxlength="60"></label>
+<label>Contact info (email or social handle)<input id="me" maxlength="80"></label>
+<label>Audio file (MP3, WAV or OGG, 20 MB max)<input id="mf" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4"></label>
+<label class="chk"><input type="checkbox" id="mok"><span>I confirm I own the rights to this music and that it contains no copyrighted or licensed material. I grant Monsterdle the rights to use it on the website and associated platforms.</span></label>
+</div>
+<div id="s-art" hidden>
+<div class="note">🎨 <b>Credit guarantee:</b> If your artwork is used, you will always be credited by name.</div>
+<label>Which monster is it for?<input id="at" maxlength="60"></label>
+<label>Artist credit (name to display)<input id="ac" maxlength="60"></label>
+<label>Contact info (email or social handle)<input id="ae" maxlength="80"></label>
+<label>Image file (PNG, JPG or WebP, 20 MB max)<input id="af" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label class="chk"><input type="checkbox" id="aok"><span>I confirm I created this artwork or own the rights to it, and that it contains no copyrighted or licensed material. I grant Monsterdle the rights to use it on the website and associated platforms.</span></label>
+</div>
+<button id="ssend" style="margin-top:6px">Submit</button><div id="sres" class="legend" style="margin-top:8px"></div></dialog>
+<dialog id="set"><div class="lh"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Settings</h3><form method="dialog"><button class="x">✕ Close</button></form></div></div>
+<label class="chk"><input type="checkbox" id="s-rm"><span><b>Reduce motion</b><br><small>Turns off the floating embers, flying dragon, side-art movement and the dice-roll animation.</small></span></label>
+<label class="chk"><input type="checkbox" id="s-hard"><span><b>Hard mode</b><br><small>Ability scores show only exact matches and arrows, no yellow.</small></span></label>
+<label class="chk"><input type="checkbox" id="s-lt"><span><b>Larger text</b></span></label>
+<label style="display:block;margin:10px 0"><b>Theme</b><br><select id="s-th" style="width:100%;font:inherit;padding:8px;margin-top:4px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)"><option value="">Automatic (match my device)</option><option value="light">Parchment (light)</option><option value="dark">Dungeon (dark)</option></select></label>
+<label class="chk"><input type="checkbox" id="s-cb"><span><b>Color Blind Mode</b><br><small>Adds a shape to each grid color: ★ green, ▲ yellow, ● gray.</small></span></label>
+<hr><b>Back up your progress</b>
+<div class="legend">Your progress is saved automatically in this browser, with a backup copy kept in two other places. To move to another device, or before clearing your browser data, download a backup file or copy your save code.</div>
+<div class="srow"><button id="s-dl">Download backup file</button><button id="s-ul">Restore from file</button><input type="file" id="s-file" accept=".json,application/json" hidden></div><div class="srow"><button id="s-copy">Copy save code</button><button id="s-load">Load save code</button></div>
+<textarea id="s-code" rows="3" placeholder="Paste a save code here, then press Load"></textarea><div id="s-msg" class="legend"></div>
+<hr><button id="s-reset">Reset all progress</button></dialog>
+<dialog id="shr"><div class="lh"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Share your result</h3><form method="dialog"><button class="x">✕ Close</button></form></div></div><img id="shi" alt="Your result card"><div class="srow"><button id="shs">Share</button><button id="shc">Copy text</button></div><div id="shm" class="legend" style="margin-top:6px">The card never shows the monster, so you can post it without spoilers.</div></dialog>
+<dialog id="tut"><div class="lh"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0" id="tut-h">How to play</h3><form method="dialog"><button class="x">✕ Close</button></form></div></div><div id="tut-b" style="min-height:150px;margin:10px 0"></div><div class="srow"><button id="tut-p">◀ Back</button><button id="tut-n">Next ▶</button></div><div class="legend" id="tut-d" style="text-align:center;margin-top:8px"></div></dialog>
+<dialog id="mlist"><div class="lh"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Monster list</h3><form method="dialog"><button class="x">✕ Close</button></form></div></div><p class="legend">Every monster that can be the answer. Tap one to guess it.</p><div id="mll" style="columns:2 150px;column-gap:16px"></div></dialog>
+<dialog id="priv" aria-labelledby="priv-h"><div class="lh"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0" id="priv-h">Privacy</h3><form method="dialog"><button class="x">✕ Close</button></form></div></div>
+<p><b>Your game progress</b> (guesses, XP, character, dice and settings) is stored only in your own browser. It is never sent to us. Your portrait picture also stays on your device.</p>
+<p><b>Visit statistics.</b> This site uses Cloudflare Web Analytics to count visits, pages viewed, rough location (country), browser type and page speed. It uses no cookies, doesn’t track you across other sites, and doesn’t identify you personally.</p>
+<p><b>Cookies.</b> The only cookie is a backup copy of your game progress, which keeps it safe if your browser clears other storage. Your browser sends it along when it loads the site, as it does with any cookie, but the site never reads or stores it. It holds nothing about you beyond the game.</p>
+<p>Questions or a request to remove data: contact the site owner.</p></dialog>
+<dialog id="soon" aria-labelledby="soon-h"><svg class="ic" style="width:40px;height:40px;color:var(--gold);margin:6px auto 0;display:block" aria-hidden="true"><use href="#i-mail"/></svg><h3 id="soon-h" style="text-align:center;margin:8px 0 4px">Submissions open soon</h3><p style="text-align:center;margin:0 0 12px">Soon you’ll be able to send in creature ideas, music and artwork. Check back after launch.</p><form method="dialog" style="text-align:center"><button class="nb">Got it</button></form></dialog>
+<dialog id="lock"><div style="font-size:44px">🔒</div><p id="lockt"></p><form method="dialog"><button>Fine, back to guessing</button></form></dialog>
+<dialog id="dlg"><div class="lh"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Full rules</h3><form method="dialog"><button class="x">✕ Close</button></form></div></div>
+<p>Guess the secret D&amp;D 5e monster in 10 tries. Each guess is compared with it column by column. <b>Green</b> = exact, <b>yellow</b> = close, <b>gray</b> = not close. ↑/↓ means the secret monster’s value is higher/lower.</p>
+<ul style="position:static;border:0;max-height:none;padding-left:18px;list-style:disc;line-height:1.5">
+<li style="padding:0;cursor:default"><b>STR to CHA:</b> yellow within 3 points (in Hard mode, only exact matches and arrows).</li>
+<li style="padding:0;cursor:default"><b>Type:</b> yellow when one monster’s tag matches the other’s type or tag. The small text under a type shows your guess’s tags (for example Minotaur is tagged humanoid, Owlbear beast, Kobold dragon).</li>
+<li style="padding:0;cursor:default"><b>Alignment:</b> yellow when one axis matches (lawful/neutral/chaotic or good/neutral/evil). Unaligned counts as close to true Neutral. <b>✱</b> means a wildcard: the Lich can be any evil alignment and the Ghost any alignment.</li>
+<li style="padding:0;cursor:default"><b>Size:</b> yellow when one size step away.</li>
+<li style="padding:0;cursor:default"><b>CR:</b> yellow when close. The window grows with CR: ±1 for low CRs, about ±2 at CR 10, ±4 at CR 20.</li>
+<li style="padding:0;cursor:default"><b>Habitat:</b> green when the main habitat matches, yellow when any habitat overlaps. Hover or long-press the cell to see all of your guess’s habitats.</li></ul>
+<p>Hint 1 unlocks after guess 5. After guess 8 you can reveal the type, size or CR. A new monster arrives every day at 4 PM Eastern.</p><p id="zones" class="legend"></p></dialog>
+</main>
+<script>
+// Starter roster: n=name, t=type, s=subtypes, a=alignment code, z=size, cr, ab=STR..CHA, e=environments (first = primary), h1/h2=hints
+const M=[{"n":"Lich","t":"Undead","s":[],"a":"NE","z":"Medium","cr":21.0,"ab":[11,16,16,20,14,16],"e":["Urban","Underdark","Extraplanar"],"h1":"It traded its mortality for timeless arcane power, yet its existence relies entirely on a hidden container.","h2":"An undead archmage whose soul is tethered to a phylactery."},{"n":"Tarrasque","t":"Monstrosity","s":["titan"],"a":"U","z":"Gargantuan","cr":30.0,"ab":[30,11,30,3,11,11],"e":["Grassland","Mountain","Desert","Urban"],"h1":"Legends say this colossal, dormant entity exists only to devour civilizations before returning to its slumber deep within the earth.","h2":"The ultimate CR 30 unstoppable apex titan of D&D lore."},{"n":"Ancient Red Dragon","t":"Dragon","s":[],"a":"CE","z":"Gargantuan","cr":24.0,"ab":[30,10,29,18,15,23],"e":["Mountain","Underdark"],"h1":"Its vanity is matched only by its terrifying warmth and its obsession with hoarding wealth in high, isolated peaks.","h2":"A colossal fire-breathing, winged crimson reptile that sits at CR 24."},{"n":"Kraken","t":"Monstrosity","s":["titan"],"a":"CE","z":"Gargantuan","cr":23.0,"ab":[30,11,25,22,18,20],"e":["Underwater","Coastal"],"h1":"Ancient mariners fear the sea not for its storms, but for the leviathan that commands the ocean depths with massive crushing limbs.","h2":"A legendary aquatic monstrosity with tentacles that destroys entire fleets."},{"n":"Balor","t":"Fiend","s":["demon"],"a":"CE","z":"Huge","cr":19.0,"ab":[26,15,22,20,16,22],"e":["Extraplanar","Underdark"],"h1":"Hailing from the Abyss, this terror wields weapons forged of pure flame and lightning, exploding upon its death.","h2":"A massive demon captain carrying a fiery whip and sword."},{"n":"Pit Fiend","t":"Fiend","s":["devil"],"a":"LE","z":"Large","cr":20.0,"ab":[26,14,24,22,18,24],"e":["Extraplanar","Underdark"],"h1":"A brilliant master tactician of the Nine Hells who commands armies with strict, tyrannical hierarchy.","h2":"The high-ranking CR 20 devil commander with leathery wings and a fiery tail."},{"n":"Solar","t":"Celestial","s":[],"a":"LG","z":"Large","cr":21.0,"ab":[26,22,26,25,25,30],"e":["Extraplanar"],"h1":"The undisputed sword of the Upper Planes, radiating holy authority and wielding a flying greatsword.","h2":"The most powerful CR 21 divine angel in the cosmos."},{"n":"Adult Gold Dragon","t":"Dragon","s":[],"a":"LG","z":"Huge","cr":17.0,"ab":[27,14,25,16,15,24],"e":["Forest","Grassland","Mountain"],"h1":"A wise, lawful majestic beast whose scales gleam like polished currency and whose breath weapon is a cone of scorching fire or weakening gas.","h2":"The premier metallic wyrm of good alignment, with scales like polished coin."},{"n":"Vampire","t":"Undead","s":["shapechanger"],"a":"LE","z":"Medium","cr":13.0,"ab":[18,18,18,17,15,18],"e":["Urban","Underdark"],"h1":"It cannot cross running water without pain, nor enter a residence uninvited, yet it rules its nocturnal domain with hypnotic charm.","h2":"A noble undead bloodsucker that shapeshifts into a bat or mist."},{"n":"Purple Worm","t":"Monstrosity","s":["beast"],"a":"U","z":"Gargantuan","cr":15.0,"ab":[28,7,22,1,8,4],"e":["Underdark"],"h1":"Subterranean travelers know it is near when the cavern walls shatter, swallowed whole by a creature that leaves massive tunnels in its wake.","h2":"A colossal burrowing creature equipped with a deadly tail stinger and a gaping maw."},{"n":"Mimic","t":"Monstrosity","s":["shapechanger"],"a":"N","z":"Medium","cr":2.0,"ab":[17,12,15,5,13,8],"e":["Underdark","Urban"],"h1":"It relies entirely on an adventurer's greed and curiosity, lying motionless until someone reaches out to open it.","h2":"An adhesive shapechanger famous for disguising itself as a wooden treasure chest."},{"n":"Owlbear","t":"Monstrosity","s":["beast"],"a":"U","z":"Large","cr":3.0,"ab":[20,12,17,3,12,7],"e":["Forest"],"h1":"Sages debate whether an ancient wizard fused two distinct beasts, but forest travelers simply fear its screeching roar and razor claws.","h2":"A dangerous hybrid predator with the face of a nocturnal bird and the body of a bear."},{"n":"Gelatinous Cube","t":"Ooze","s":[],"a":"U","z":"Large","cr":2.0,"ab":[14,3,20,1,6,1],"e":["Underdark"],"h1":"You won't notice it until you walk straight into its acidic body, where floating bones and lost copper coins are digested.","h2":"A transparent, square-sided ooze that fills dungeon corridors wall to wall."},{"n":"Banshee","t":"Undead","s":[],"a":"CE","z":"Medium","cr":4.0,"ab":[1,14,10,12,11,17],"e":["Forest","Swamp","Urban"],"h1":"Born from the spirit of a vain female elf, its mournful cry can cause nearby hearts to stop beating instantly.","h2":"An undead wailing spirit whose scream drops adventurers to 0 hit points."},{"n":"Roper","t":"Monstrosity","s":[],"a":"NE","z":"Large","cr":5.0,"ab":[18,8,17,7,16,6],"e":["Underdark"],"h1":"It blends seamlessly with stalactites, using long, sticky tendrils to reel unsuspecting prey up into its toothy maw.","h2":"A cavern-ceiling monstrosity that looks like a pointy rock with tentacles."},{"n":"Gorgon","t":"Monstrosity","s":["beast"],"a":"U","z":"Large","cr":5.0,"ab":[20,11,18,2,12,7],"e":["Grassland","Forest","Mountain"],"h1":"Encased in plates of metallic armor, its breath does not burn—it turns blood and flesh into solid stone.","h2":"An iron-scaled bull whose breath weapon petrifies prey."},{"n":"Black Pudding","t":"Ooze","s":[],"a":"U","z":"Large","cr":4.0,"ab":[16,5,16,1,6,1],"e":["Underdark"],"h1":"Striking it with a sword only makes your weapon dissolve—and leaves you facing two smaller problems instead of one.","h2":"An acid ooze that corrodes metal weapons and splits when hit with slashing damage."},{"n":"Hydra","t":"Monstrosity","s":["beast"],"a":"U","z":"Huge","cr":8.0,"ab":[20,12,20,2,10,7],"e":["Swamp","Coastal","Underwater"],"h1":"Cut down one of its avenues of attack, and two more will quickly rise to take its place unless cauterized with fire.","h2":"A multi-headed reptilian monster that regrows heads when severed."},{"n":"Gibbering Mouther","t":"Aberration","s":[],"a":"N","z":"Medium","cr":2.0,"ab":[10,8,16,3,10,6],"e":["Underdark"],"h1":"A chaotic mass of fluid flesh whose babbling chatter drives nearby minds to temporary madness.","h2":"An aberration composed of dozens of weeping eyes and biting mouths."},{"n":"Hill Giant","t":"Giant","s":[],"a":"CE","z":"Huge","cr":5.0,"ab":[21,8,19,5,9,6],"e":["Grassland","Forest","Mountain"],"h1":"Driven by an endless, unthinking stomach, this brute loots farmland and crushes livestock simply to satisfy its hunger.","h2":"The weakest, dumbest, and most gluttonous of the towering races that dwarf humankind."},{"n":"Fire Giant","t":"Giant","s":[],"a":"LE","z":"Huge","cr":9.0,"ab":[25,9,23,10,14,13],"e":["Mountain","Underdark"],"h1":"Master armorers who dwell near molten magma, practicing strict military tactics and forging heavy steel plates.","h2":"Red-skinned, flame-bearded titans skilled in blacksmithing and warfare."},{"n":"Frost Giant","t":"Giant","s":[],"a":"NE","z":"Huge","cr":8.0,"ab":[23,9,21,9,10,12],"e":["Arctic","Mountain"],"h1":"Raiding warriors who value physical strength above all else, sweeping down from frozen mountain peaks with heavy battleaxes.","h2":"Blue-skinned, cold-immune titans hailing from arctic tundras."},{"n":"Minotaur","t":"Monstrosity","s":["humanoid"],"a":"CE","z":"Large","cr":3.0,"ab":[18,11,16,6,16,9],"e":["Underdark","Urban"],"h1":"It possesses an uncanny, innate sense of direction, making it impossible for it to ever get lost in winding corridors.","h2":"A bull-headed humanoid that hunts inside labyrinthine dungeons."},{"n":"Goblin","t":"Humanoid","s":["goblinoid"],"a":"NE","z":"Small","cr":0.25,"ab":[8,14,10,10,8,8],"e":["Forest","Grassland","Underdark","Urban"],"h1":"Small, cowardly scavengers that rely on numerical advantages, nimble escapes, and crude stealth to ambush travelers.","h2":"The classic small, green-skinned Level 1 campaign starter enemy."},{"n":"Orc","t":"Humanoid","s":["orc"],"a":"CE","z":"Medium","cr":0.5,"ab":[16,12,16,7,11,10],"e":["Forest","Grassland","Mountain"],"h1":"Driven by aggressive zeal, this warrior can rush toward an enemy with terrifying speed as soon as combat begins.","h2":"A tribal, muscular grey-green warrior with prominent tusks."},{"n":"Kobold","t":"Humanoid","s":["kobold","dragon"],"a":"LE","z":"Small","cr":0.125,"ab":[7,15,9,8,7,8],"e":["Underdark","Forest","Mountain"],"h1":"Small reptilian miners that compensate for their fragile bodies by fighting alongside dragon-worshiping kinsmen in tight groups.","h2":"Tiny dragon-kin tunnel diggers famous for Pack Tactics and setting crude traps."},{"n":"Bugbear","t":"Humanoid","s":["goblinoid"],"a":"CE","z":"Medium","cr":1.0,"ab":[15,14,13,8,11,9],"e":["Forest","Underdark"],"h1":"Surprisingly quiet for its massive hairy frame, it uses its extended reach to crush prey from the shadows before they realize it's there.","h2":"The stealthy, long-limbed assassin brute of the goblinoid family."},{"n":"Hobgoblin","t":"Humanoid","s":["goblinoid"],"a":"LE","z":"Medium","cr":0.5,"ab":[13,12,12,10,10,9],"e":["Grassland","Forest","Mountain","Urban"],"h1":"Unlike its erratic relatives, this soldier values regimented military drill, gaining bonus combat effectiveness when fighting alongside allies.","h2":"The disciplined, red-skinned tactical martial leader of the goblinoids."},{"n":"Gnoll","t":"Humanoid","s":["gnoll","fiend"],"a":"CE","z":"Medium","cr":0.5,"ab":[14,12,11,6,10,7],"e":["Desert","Forest","Grassland"],"h1":"Born from demonic corruption, these ravenous hunters leave nothing behind, gaining a burst of movement whenever they strike down a foe.","h2":"Hyena-headed demonic scavengers driven by insatiable hunger."},{"n":"Iron Golem","t":"Construct","s":[],"a":"U","z":"Large","cr":16.0,"ab":[24,9,20,3,11,1],"e":["Urban","Underdark"],"h1":"Standard weapons fail against it, and attempting to burn it only repairs the magic keeping it animated.","h2":"A heavy metallic construct that absorbs fire damage to heal itself and exhales poison gas."},{"n":"Stone Golem","t":"Construct","s":[],"a":"U","z":"Large","cr":10.0,"ab":[22,9,20,3,11,1],"e":["Urban","Underdark"],"h1":"An ancient carved sentinel that can distort time around intruders, forcing them to move at a crawl.","h2":"A heavy masonry construct known for its ability to cast Slow on its enemies."},{"n":"Flesh Golem","t":"Construct","s":[],"a":"N","z":"Medium","cr":5.0,"ab":[19,9,18,6,10,5],"e":["Urban","Underdark"],"h1":"Stitched together from discarded limbs, it shrinks from open flame, goes berserk when badly hurt, and grows stronger when struck by lightning.","h2":"A Frankenstein-inspired construct powered by electrical strikes."},{"n":"Succubus","t":"Fiend","s":["shapechanger"],"a":"NE","z":"Medium","cr":4.0,"ab":[8,17,13,15,12,20],"e":["Urban","Extraplanar"],"h1":"It rarely attacks outright, preferring to warp a victim's mind with magical affection before draining their life force with a kiss.","h2":"A fiendish shapeshifter that seduces mortals and steals their souls."},{"n":"Night Hag","t":"Fiend","s":["hag"],"a":"NE","z":"Medium","cr":5.0,"ab":[18,15,16,16,14,16],"e":["Extraplanar","Swamp"],"h1":"It haunts the dreams of good-aligned mortals from the Ethereal Plane, slowly reducing their maximum hit points until they perish.","h2":"A horrific fiendish crone that steals souls with a soul bag and haunts the dreams of its victims."},{"n":"Skeleton","t":"Undead","s":[],"a":"LE","z":"Medium","cr":0.25,"ab":[10,14,15,6,8,5],"e":["Underdark","Urban"],"h1":"Mindless bone automata that follow their animator's last command to the letter, vulnerable to blunt force trauma.","h2":"An undead warrior made entirely of dry bones, vulnerable to bludgeoning damage."},{"n":"Zombie","t":"Undead","s":[],"a":"NE","z":"Medium","cr":0.25,"ab":[13,6,16,3,6,5],"e":["Underdark","Urban","Swamp"],"h1":"Slow and rotting, this undead minion has a strange habit of refusing to stay down even after receiving a lethal blow.","h2":"A shambling corpse equipped with the Undead Fortitude trait."},{"n":"Ghost","t":"Undead","s":[],"a":"N","z":"Medium","cr":4.0,"ab":[7,13,10,10,12,17],"e":["Urban","Underdark"],"h1":"Bound to the mortal realm by unresolved business, it can step through walls and take direct control of a living adventurer's body.","h2":"An incorporeal spirit that can possess player characters."},{"n":"Wraith","t":"Undead","s":[],"a":"NE","z":"Medium","cr":5.0,"ab":[6,16,16,12,14,15],"e":["Underdark","Urban"],"h1":"A malice-filled shadow that hates the sunlight and transforms any humanoid it slays into a specter under its command.","h2":"A dark incorporeal undead leader that drains a target's maximum hit points."},{"n":"Mummy","t":"Undead","s":[],"a":"LE","z":"Medium","cr":3.0,"ab":[16,8,15,6,10,12],"e":["Desert","Underdark"],"h1":"Encased in ancient wrappings, its glance instills supernatural dread, and its touch leaves behind a rotting curse that halts healing.","h2":"A preserved tomb guardian whose touch inflicts a rotting curse that stops healing."},{"n":"Fire Elemental","t":"Elemental","s":[],"a":"N","z":"Large","cr":5.0,"ab":[10,17,16,6,10,7],"e":["Desert","Extraplanar"],"h1":"It cannot cross water without taking damage, but passing through its space leaves adventurers burning long after it moves on.","h2":"A living column of pure flame that sets ablaze everything it touches."},{"n":"Water Elemental","t":"Elemental","s":[],"a":"N","z":"Large","cr":5.0,"ab":[18,14,18,5,10,8],"e":["Underwater","Coastal","Extraplanar"],"h1":"It can slip through openings as small as an inch wide, dragging victims into its body to drown them from the inside.","h2":"A creature of pure liquid that grapples and suffocates prey with its Whelm ability."},{"n":"Air Elemental","t":"Elemental","s":[],"a":"N","z":"Large","cr":5.0,"ab":[14,20,14,6,10,6],"e":["Mountain","Extraplanar"],"h1":"A howling gale given form, it can squeeze through the smallest gap and become a whirlwind that hurls foes across the battlefield.","h2":"A swirling vortex of wind that acts as a living whirlwind."},{"n":"Earth Elemental","t":"Elemental","s":[],"a":"N","z":"Large","cr":5.0,"ab":[20,8,20,5,10,5],"e":["Underdark","Mountain","Extraplanar"],"h1":"It moves through solid rock as effortlessly as a fish swims through water, leaving the stone completely undisturbed behind it.","h2":"A heavy, living mass of stone and soil that glides through solid rock."},{"n":"Efreeti","t":"Elemental","s":["genie"],"a":"LE","z":"Large","cr":11.0,"ab":[22,12,24,16,15,16],"e":["Extraplanar","Desert"],"h1":"Hailing from the City of Brass, this fiery noble considers all other beings lower servants and can grant limited wishes to mortals.","h2":"A tyrannical fire genie of the Elemental Plane of Fire."},{"n":"Green Hag","t":"Fey","s":["hag"],"a":"NE","z":"Medium","cr":3.0,"ab":[18,12,16,13,14,14],"e":["Forest","Swamp","Coastal"],"h1":"A forest-dwelling creature of malice that mimics voices and changes its shape to lure victims into deceptive traps.","h2":"A sinister woodland Fey crone known for illusions and coven magic."},{"n":"Treant","t":"Plant","s":[],"a":"CG","z":"Huge","cr":9.0,"ab":[23,8,21,12,16,12],"e":["Forest"],"h1":"It can remain motionless for centuries pretending to be a normal oak, until forest fires or axes rouse its fury to animate nearby flora.","h2":"A massive awakened tree guardian of ancient forests."},{"n":"Shambling Mound","t":"Plant","s":[],"a":"U","z":"Large","cr":5.0,"ab":[18,8,16,5,10,5],"e":["Forest","Swamp"],"h1":"A rotting mass of vegetation that engulfs prey, growing stronger and healthier if hit by lightning magic.","h2":"A swamp plant monster that absorbs electricity to heal itself."},{"n":"Phase Spider","t":"Monstrosity","s":["beast"],"a":"U","z":"Large","cr":3.0,"ab":[15,15,12,6,10,6],"e":["Forest","Underdark","Grassland"],"h1":"It weaves no webs, choosing instead to step into another plane of existence to position itself behind unsuspecting prey.","h2":"An arachnid that shifts between the Material and Ethereal Planes to strike."},{"n":"Will-o'-Wisp","t":"Undead","s":[],"a":"CE","z":"Tiny","cr":2.0,"ab":[1,28,10,13,14,11],"e":["Swamp","Urban"],"h1":"It appears as a comforting lantern light in treacherous marshes, luring exhausted travelers to their doom so it can feed on their dying terror.","h2":"A tiny, glowing undead ball of light that consumes the life force of dying creatures."},{"n":"Aboleth","t":"Aberration","s":[],"a":"LE","z":"Large","cr":10.0,"ab":[21,9,15,18,15,18],"e":["Underdark","Underwater"],"h1":"It possesses perfect genetic memory stretching back to before the gods existed and enslaves minds from beneath lightless subterranean lakes.","h2":"A slime-coated, three-eyed aquatic aberration with mucus that curses victims to breathe only water."},{"n":"Rust Monster","t":"Monstrosity","s":["beast"],"a":"U","z":"Medium","cr":0.5,"ab":[13,12,13,2,13,6],"e":["Underdark"],"h1":"It ignores spellcasters completely, preferring to sniff out heavily armored fighters to feast on their gear.","h2":"An insectoid subterranean creature whose antennae rapidly corrode and destroy ferrous metal."},{"n":"Werewolf","t":"Humanoid","s":["human","shapechanger","beast"],"a":"CE","z":"Medium","cr":3.0,"ab":[15,13,14,10,11,10],"e":["Forest","Grassland","Urban"],"h1":"Ordinary steel blades bounce harmlessly off its hide unless forged from a specific precious metal or enchanted.","h2":"A savage, moon-cursed lycanthrope immune to non-silvered physical attacks."},{"n":"Troll","t":"Giant","s":[],"a":"CE","z":"Large","cr":5.0,"ab":[18,13,20,7,9,7],"e":["Swamp","Forest","Mountain","Underdark"],"h1":"Severed limbs continue to twitch and fight independently, and knocking it down means little unless you apply heat or corrosion.","h2":"A lanky, green-skinned giant notorious for rapid regeneration halted only by fire or acid."},{"n":"Ogre","t":"Giant","s":[],"a":"CE","z":"Large","cr":2.0,"ab":[19,8,16,5,7,7],"e":["Grassland","Forest","Swamp","Mountain"],"h1":"Notoriously bad-tempered and easily tricked by smaller creatures, it relies on sheer bulk and a massive tree-trunk club.","h2":"A classic CR 2 dim-witted, hulking brute often hired as muscle by goblins or orcs."},{"n":"Basilisk","t":"Monstrosity","s":["beast"],"a":"U","z":"Medium","cr":3.0,"ab":[16,8,15,2,8,7],"e":["Mountain","Underdark","Desert"],"h1":"Its gullet produces an oil capable of reversing its own curse, allowing it to digest prey that would otherwise shatter teeth.","h2":"An eight-legged reptile whose direct eye contact turns living creatures to stone."},{"n":"Cockatrice","t":"Monstrosity","s":["beast"],"a":"U","z":"Small","cr":0.5,"ab":[6,12,12,2,13,5],"e":["Grassland"],"h1":"Unlike similar petrifying threats, its curse wears off after twenty-four hours—provided nothing smashes you while you are frozen.","h2":"A small, panicked-looking hybrid of rooster, bat, and lizard with a petrifying bite."},{"n":"Manticore","t":"Monstrosity","s":["beast"],"a":"LE","z":"Large","cr":3.0,"ab":[17,16,17,7,12,8],"e":["Mountain","Grassland","Coastal"],"h1":"It regrows its long-range ammunition after a long rest, allowing it to circle safely out of sword reach while pelting prey.","h2":"A winged, lion-bodied monster with a vaguely human face and a tail that fires iron spikes."},{"n":"Chimera","t":"Monstrosity","s":["dragon","beast"],"a":"CE","z":"Large","cr":6.0,"ab":[19,11,19,3,14,10],"e":["Mountain","Grassland"],"h1":"Its conflicting instincts often cause it to argue with itself, combining feline pounces, ramming horns, and fiery breath.","h2":"A three-headed flying monstrosity possessing the heads of a lion, a goat, and a red dragon."},{"n":"Wyvern","t":"Dragon","s":[],"a":"U","z":"Large","cr":6.0,"ab":[19,10,16,5,12,6],"e":["Mountain","Coastal"],"h1":"Lacking forelimbs and elemental breath, it relies on aerial dives and a venomous appendage that deals massive poison damage.","h2":"A two-legged lesser dragon with bat-like wings and a lethal scorpion-style stinger tail."},{"n":"Medusa","t":"Monstrosity","s":["humanoid"],"a":"LE","z":"Medium","cr":6.0,"ab":[10,15,16,12,13,15],"e":["Desert","Urban","Underdark"],"h1":"Vanity and a divine curse transformed a once-mortal figure into a solitary collector of lifelike marble statues.","h2":"A cursed humanoid monstrosity crowned with living venomous snakes whose gaze petrifies."},{"n":"Bulette","t":"Monstrosity","s":["beast"],"a":"U","z":"Large","cr":5.0,"ab":[19,11,21,2,10,5],"e":["Grassland","Mountain"],"h1":"It detects footsteps through soil vibrations and is notorious among travelers for leaping out of the dirt onto unsuspecting horses.","h2":"An armored subterranean predator widely nicknamed the 'landshark' for its dorsal crest."},{"n":"Otyugh","t":"Aberration","s":[],"a":"N","z":"Large","cr":5.0,"ab":[16,11,19,6,13,6],"e":["Underdark","Urban","Swamp"],"h1":"Cities sometimes tolerate this creature in their sewers as an efficient sanitation worker, provided it stays fed.","h2":"A three-legged trash-eating aberration with an eyestalk tentacle and disease-ridden bite."},{"n":"Ettin","t":"Giant","s":[],"a":"CE","z":"Large","cr":4.0,"ab":[21,8,17,6,10,8],"e":["Mountain","Swamp","Underdark"],"h1":"Because one side stays awake while the other sleeps, sneaking up on it is nearly impossible, though it bickers constantly.","h2":"A foul-smelling, two-headed giant wielding a battleaxe and a morningstar simultaneously."},{"n":"Oni","t":"Giant","s":[],"a":"LE","z":"Large","cr":7.0,"ab":[19,11,16,14,12,15],"e":["Forest","Urban","Mountain"],"h1":"An ogre-like bogeyman that turns invisible, flies through night skies, and disguises itself to infiltrate villages.","h2":"A horned, blue-skinned magical giant wielding a glaive and innate darkness/invisibility spells."},{"n":"Rakshasa","t":"Fiend","s":[],"a":"LE","z":"Medium","cr":13.0,"ab":[14,17,18,13,16,20],"e":["Urban","Extraplanar"],"h1":"Low-to-mid-level spells bounce right off its innate magical immunity, and its claws inflict sleeplessness via cursed dreams.","h2":"A manipulative, tiger-headed fiend whose hands are famously attached backward."},{"n":"Imp","t":"Fiend","s":["devil","shapechanger"],"a":"LE","z":"Tiny","cr":1.0,"ab":[6,17,13,11,12,14],"e":["Extraplanar","Urban"],"h1":"Frequently bound as a familiar to Pact of the Chain warlocks, it turns invisible and shifts into a rat, raven, or spider.","h2":"A tiny, mischievous winged devil with a venomous scorpion-like tail stinger."},{"n":"Quasit","t":"Fiend","s":["demon","shapechanger"],"a":"CE","z":"Tiny","cr":1.0,"ab":[5,17,10,7,10,10],"e":["Extraplanar","Underdark"],"h1":"An abyssal spy that shifts into a bat, centipede, or toad and emits an aura of supernatural dread once per day.","h2":"A tiny, green-skinned, clawed demon often serving chaotic spellcasters as a familiar."},{"n":"Hell Hound","t":"Fiend","s":["beast"],"a":"LE","z":"Medium","cr":3.0,"ab":[17,12,14,6,13,6],"e":["Extraplanar","Underdark","Mountain"],"h1":"Trained as relentless pack trackers by fire giants and devils, its eyes glow like embers and its bite scorches flesh.","h2":"A black, coal-eyed infernal dog that breathes a cone of fire."},{"n":"Nightmare","t":"Fiend","s":["beast"],"a":"NE","z":"Large","cr":3.0,"ab":[18,15,16,10,13,15],"e":["Extraplanar"],"h1":"Created by corrupting a noble winged steed through dark rituals, it can carry riders directly into the Border Ethereal.","h2":"A jet-black, evil steed with blazing fiery hooves and a flaming mane."},{"n":"Unicorn","t":"Celestial","s":["fey","beast"],"a":"LG","z":"Large","cr":5.0,"ab":[18,14,15,11,17,16],"e":["Forest"],"h1":"Its presence wards an entire woodland sanctuary against curses and poison, and it can teleport itself and riders across its domain.","h2":"A noble white celestial equine with a single spiraling horn capable of healing."},{"n":"Pegasus","t":"Celestial","s":["beast"],"a":"CG","z":"Large","cr":2.0,"ab":[18,15,16,10,15,13],"e":["Grassland","Mountain","Forest"],"h1":"Fiercely independent and wary of evil intentions, it serves only worthy champions as an aerial mount.","h2":"A majestic, pure-white celestial horse with feathered wings."},{"n":"Griffon","t":"Monstrosity","s":["beast"],"a":"U","z":"Large","cr":2.0,"ab":[18,15,16,2,13,8],"e":["Mountain","Grassland","Coastal"],"h1":"Though prized by elite aerial cavalry when raised from an egg, its insatiable appetite for horseflesh makes it dangerous near stables.","h2":"A flying monstrosity combining the hindquarters of a lion with the head and wings of an eagle."},{"n":"Hippogriff","t":"Monstrosity","s":["beast"],"a":"U","z":"Large","cr":1.0,"ab":[17,13,13,2,12,8],"e":["Mountain","Grassland"],"h1":"Much easier to train than its lion-bodied cousin, making it a staple mount for sky-patrolling knights.","h2":"A CR 1 winged hybrid creature with the rear body of a horse and the front of a giant eagle."},{"n":"Harpy","t":"Monstrosity","s":["humanoid"],"a":"CE","z":"Medium","cr":1.0,"ab":[12,13,12,7,10,13],"e":["Coastal","Mountain","Forest"],"h1":"Sailors plug their ears near jagged cliffs to resist a melody that compels listeners to walk blindly toward deadly drops.","h2":"A winged, vulture-bodied monstrosity with a human torso that lures prey with its song."},{"n":"Centaur","t":"Monstrosity","s":["humanoid","fey"],"a":"NG","z":"Large","cr":2.0,"ab":[18,14,14,9,13,11],"e":["Grassland","Forest"],"h1":"Proud nomadic archers and lancers who dislike enclosed spaces and guard sacred wilderness borders.","h2":"A Large monstrosity with the upper torso of a human and the lower body of a horse."},{"n":"Satyr","t":"Fey","s":[],"a":"CN","z":"Medium","cr":0.5,"ab":[12,16,11,12,10,14],"e":["Forest"],"h1":"Possessing natural magic resistance and an obsession with revelry, its music can lull travelers to sleep or charm them into dancing.","h2":"A goat-legged, horned Fey reveler famous for playing panpipes."},{"n":"Dryad","t":"Fey","s":["plant"],"a":"N","z":"Medium","cr":1.0,"ab":[10,12,11,14,15,18],"e":["Forest"],"h1":"Spiritually bound to a single ancient tree, it can step into one trunk and emerge from another sixty feet away.","h2":"A shy woodland Fey spirit that charms intruders and speaks with beasts and plants."},{"n":"Sprite","t":"Fey","s":[],"a":"NG","z":"Tiny","cr":0.25,"ab":[3,18,10,14,13,11],"e":["Forest"],"h1":"By touching a creature, this tiny forest guardian can immediately read its emotional state and discern its moral alignment.","h2":"A Tiny winged Fey warrior armed with a miniature shortbow and sleep-poisoned arrows."},{"n":"Doppelganger","t":"Monstrosity","s":["shapechanger","humanoid"],"a":"N","z":"Medium","cr":3.0,"ab":[11,18,14,11,12,14],"e":["Urban","Underdark"],"h1":"It reads surface thoughts to mimic mannerisms flawlessly, striking with surprise attacks from behind a trusted face.","h2":"A pale, featureless shapeshifter that steals the identities of humanoids."},{"n":"Gargoyle","t":"Elemental","s":["construct"],"a":"CE","z":"Medium","cr":2.0,"ab":[15,11,16,6,11,7],"e":["Urban","Underdark","Mountain"],"h1":"While motionless, it is indistinguishable from architectural stonework, waiting patiently on rooftops to ambush.","h2":"A horned, winged elemental of living stone that perches on gothic spires."},{"n":"Invisible Stalker","t":"Elemental","s":[],"a":"N","z":"Medium","cr":6.0,"ab":[16,19,14,10,15,11],"e":["Extraplanar","Urban"],"h1":"Summoned against its will by mages to track a specific quarry, it never loses the trail until its task is complete or it is destroyed.","h2":"A permanently unseen elemental from the Plane of Air, bound to hunt one quarry and strike with invisible slams."},{"n":"Salamander","t":"Elemental","s":[],"a":"NE","z":"Large","cr":5.0,"ab":[18,14,15,11,10,12],"e":["Extraplanar","Underdark"],"h1":"Weapons that strike it overheat, and anyone touching its molten scales suffers immediate searing burns.","h2":"A serpentine, flame-wreathed elemental smith wielding a red-hot iron spear."},{"n":"Djinni","t":"Elemental","s":["genie"],"a":"CG","z":"Large","cr":11.0,"ab":[21,15,22,15,16,20],"e":["Extraplanar","Coastal"],"h1":"Hospitable and fond of music and storytelling, it commands roaring whirlwinds and conjures fine food and wine at will.","h2":"A noble, cloud-borne Air Genie from the Elemental Plane of Air."},{"n":"Animated Armor","t":"Construct","s":[],"a":"U","z":"Medium","cr":1.0,"ab":[14,11,13,1,3,1],"e":["Urban","Underdark"],"h1":"Entering an antimagic field renders it temporarily lifeless, though normally it stands silent guard in wizard towers.","h2":"An empty suit of plate mail brought to life by arcane magic."},{"n":"Rug of Smothering","t":"Construct","s":[],"a":"U","z":"Large","cr":2.0,"ab":[17,14,10,1,3,1],"e":["Urban","Underdark"],"h1":"Striking it while it has someone trapped transfers half of the damage directly to its suffocating victim.","h2":"A deceptively ordinary decorative carpet that wraps around and strangles intruders."},{"n":"Clay Golem","t":"Construct","s":[],"a":"U","z":"Large","cr":9.0,"ab":[20,9,18,3,8,1],"e":["Urban","Desert","Underdark"],"h1":"Acid heals its wounds, its slams reduce maximum hit points, and taking damage can send it into an unstoppable berserk rage.","h2":"A CR 9 construct sculpted from river mud and baked earth by divine priests."},{"n":"Ghoul","t":"Undead","s":[],"a":"CE","z":"Medium","cr":1.0,"ab":[13,15,10,7,10,6],"e":["Underdark","Urban","Swamp"],"h1":"Elves are uniquely immune to the numbing toxin delivered by its jagged fingernails.","h2":"A corpse-eating CR 1 undead creature whose claws paralyze living targets."},{"n":"Wight","t":"Undead","s":[],"a":"NE","z":"Medium","cr":3.0,"ab":[15,14,16,10,13,15],"e":["Underdark","Urban","Swamp"],"h1":"Retaining its tactical martial skill from life, any humanoid slain by its life-draining touch rises as a zombie under its command.","h2":"A CR 3 intelligent, weapon-wielding undead barrow-lord sensitive to sunlight."},{"n":"Shadow","t":"Undead","s":[],"a":"CE","z":"Medium","cr":0.5,"ab":[6,14,13,6,10,8],"e":["Underdark","Urban"],"h1":"Its touch saps a victim's physical might directly, killing them outright if their Strength drops to zero.","h2":"A dark, amorphous undead silhouette that drains Strength and hides effortlessly in dim light."},{"n":"Specter","t":"Undead","s":[],"a":"CE","z":"Medium","cr":1.0,"ab":[1,14,11,10,10,11],"e":["Underdark","Urban"],"h1":"Stripped of all memories of love or friendship from its former life, it hates the living and passes straight through stone walls.","h2":"A CR 1 translucent spirit whose necrotic touch reduces maximum hit points."},{"n":"Vampire Spawn","t":"Undead","s":[],"a":"NE","z":"Medium","cr":5.0,"ab":[16,16,16,11,10,12],"e":["Urban","Underdark"],"h1":"Bound completely to the will of the master who turned it, it shares its creator's weaknesses to sunlight and running water.","h2":"A CR 5 lesser undead bloodsucker that climbs walls and regenerates unless hit by radiant damage."},{"n":"Ochre Jelly","t":"Ooze","s":[],"a":"U","z":"Large","cr":2.0,"ab":[15,6,14,2,6,1],"e":["Underdark","Swamp"],"h1":"Unlike acid-based oozes that dissolve metal, this yellowish hazard dissolves flesh while ignoring wood and stone.","h2":"A yellowish-orange ooze that splits into two halves when struck by lightning or slashing weapons."},{"n":"Shrieker","t":"Plant","s":[],"a":"U","z":"Medium","cr":0.0,"ab":[1,1,10,1,3,1],"e":["Underdark"],"h1":"It deals zero damage and cannot move, serving instead as a natural underground alarm system for nearby predators.","h2":"A CR 0 fungus that emits a deafening wail whenever bright light or movement comes near."},{"n":"Violet Fungus","t":"Plant","s":[],"a":"U","z":"Medium","cr":0.25,"ab":[3,1,10,1,3,1],"e":["Underdark"],"h1":"Often camouflaged right next to harmless mushrooms, it lashes out with rotting tendrils when prey wanders within reach.","h2":"A slow-moving purple subterranean mushroom that deals necrotic rotting damage."},{"n":"Lizardfolk","t":"Humanoid","s":["lizardfolk"],"a":"N","z":"Medium","cr":0.5,"ab":[15,10,13,7,12,7],"e":["Swamp","Coastal","Forest"],"h1":"Practical and unsentimental, they craft weapons and shields from the bones of fallen foes and can hold their breath for fifteen minutes.","h2":"Swamp-dwelling reptilian humanoids armed with spiked shields and heavy clubs."},{"n":"Merfolk","t":"Humanoid","s":["merfolk"],"a":"N","z":"Medium","cr":0.125,"ab":[10,13,12,11,11,12],"e":["Underwater","Coastal"],"h1":"Amphibious guardians of coral reefs who trade sunken pearls with surface sailors and battle sahuagin raiders.","h2":"CR 1/8 aquatic humanoids with human upper bodies and fish tails."},{"n":"Tyrannosaurus Rex","t":"Beast","s":[],"a":"U","z":"Huge","cr":8.0,"ab":[25,10,19,2,12,9],"e":["Grassland","Forest"],"h1":"A favorite high-level Polymorph choice for spellcasters, capable of restraining one target in its jaws while whipping another with its tail.","h2":"A CR 8 apex predatory dinosaur with massive jaws and tiny forelimbs."},{"n":"Dire Wolf","t":"Beast","s":[],"a":"U","z":"Large","cr":1.0,"ab":[17,15,15,3,12,7],"e":["Forest","Grassland","Arctic"],"h1":"Often ridden as mounts by goblins and orcs, its bite knocks human-sized targets flat onto their backs.","h2":"A massive, prehistoric Large canine that hunts with Pack Tactics."},{"n":"Winter Wolf","t":"Monstrosity","s":["beast"],"a":"NE","z":"Large","cr":3.0,"ab":[18,13,14,7,12,8],"e":["Arctic"],"h1":"Unlike normal beasts, it speaks Common and Giant, often forming alliances with frost giants to ambush frozen caravans.","h2":"A snow-white, CR 3 intelligent canine monstrosity that breathes a cone of freezing cold."}];
+const SZ=["Tiny","Small","Medium","Large","Huge","Gargantuan"],AB=["STR","DEX","CON","INT","WIS","CHA"];
+const AX={LG:"LG",NG:"NG",CG:"CG",LN:"LN",N:"NN",CN:"CN",LE:"LE",NE:"NE",CE:"CE"};
+const AL={LG:"Lawful Good",NG:"Neutral Good",CG:"Chaotic Good",LN:"Lawful Neutral",N:"Neutral",CN:"Chaotic Neutral",LE:"Lawful Evil",NE:"Neutral Evil",CE:"Chaotic Evil",U:"Unaligned"};
+const MAX=10,$=id=>document.getElementById(id);
+const WILD={Lich:"E",Ghost:"*"};
+const wild=(m,c)=>c!=="U"&&(WILD[m.n]==="*"||(WILD[m.n]==="E"&&c[1]==="E"));
+const alName=m=>WILD[m.n]==="E"?"Any Evil":WILD[m.n]==="*"?"Any":AL[m.a];
+const DEV_BUILD=false;// the all-unlocked owner copy turns this on
+let save={games:{},cb:false};
+try{save=Object.assign(save,JSON.parse(localStorage.getItem("monsterdle2")||"{}"))}catch(e){}
+// Progress is kept in three places in this browser, so clearing one doesn't lose it:
+// localStorage (main), IndexedDB (backup) and a small cookie copy (no portrait picture).
+const SKEY="monsterdle2",CK="md_save";
+const ckGet=()=>{try{const m={};document.cookie.split("; ").forEach(c=>{const i=c.indexOf("=");m[c.slice(0,i)]=c.slice(i+1)});const n=+m[CK+"_n"]||0;if(!n)return null;let s="";for(let i=0;i<n;i++)s+=m[CK+i]||"";return JSON.parse(decodeURIComponent(s))}catch(e){return null}};
+const ckSet=o=>{try{const c=Object.assign({},o);if(c.hero)c.hero=Object.assign({},c.hero,{img:""});delete c.dev;const s=encodeURIComponent(JSON.stringify(c)),sz=3500,n=Math.ceil(s.length/sz),ex="; max-age=34560000; path=/; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");const old=+((document.cookie.match(new RegExp(CK+"_n=(\\d+)"))||[])[1]||0);
+ if(n>4){for(let i=0;i<old;i++)document.cookie=CK+i+"=; max-age=0; path=/";document.cookie=CK+"_n=0"+ex;return}
+ for(let i=0;i<n;i++)document.cookie=CK+i+"="+s.slice(i*sz,(i+1)*sz)+ex;for(let i=n;i<old;i++)document.cookie=CK+i+"=; max-age=0; path=/";document.cookie=CK+"_n="+n+ex}catch(e){}};
+const IDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{try{const r=indexedDB.open("monsterdle",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))},
+ async get(){try{const d=await this.open();return await new Promise(ok=>{const q=d.transaction("kv").objectStore("kv").get(SKEY);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}},
+ async put(v){try{const d=await this.open();d.transaction("kv","readwrite").objectStore("kv").put(v,SKEY)}catch(e){}}};
+const played=o=>!!o&&typeof o.games==="object"&&(Object.values(o.games).some(g=>g&&g.g&&g.g.length)||!!(o.hero&&o.hero.name));
+let saveWarned=false,mirrorT=0;const persist=()=>{const s=JSON.stringify(save);let ok=true;try{localStorage.setItem(SKEY,s)}catch(e){ok=false}
+ clearTimeout(mirrorT);mirrorT=setTimeout(()=>{IDB.put(s);ckSet(save)},400);
+ if(!ok&&!saveWarned){saveWarned=true;setTimeout(()=>{const m=$("msg");if(m&&!played(ckGet())){m.hidden=false;m.textContent="This browser is blocking saved progress. Use Settings to download a backup file."}},500)}};
+// if the main copy is gone, bring progress back from the cookie now, or from IndexedDB once it answers
+if(!played(save)){const c=ckGet();if(played(c)){Object.assign(save,c);try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}}}
+if(!played(save))IDB.get().then(s=>{try{const o=JSON.parse(s||"null");if(played(o)&&!played(save)){delete o.dev;Object.keys(save).forEach(k=>delete save[k]);Object.assign(save,o);persist();if(typeof render==="function"){applySet();sndLabel();applyCos();render()}}}catch(e){}});
+else setTimeout(persist,1500);
+// ask the browser to keep this site's storage when space runs low
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persisted().then(p=>p||navigator.storage.persist())}catch(e){}
+// The game day changes every day at 4 PM Eastern (handles daylight saving)
+const ET=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",hourCycle:"h23"});
+const etParts=t=>{const o={};ET.formatToParts(new Date(t)).forEach(p=>o[p.type]=+p.value);return o};
+const gameDayAt=t=>{const p=etParts(t);return Math.floor((Date.UTC(p.year,p.month-1,p.day+(p.hour>=16?1:0))-Date.UTC(2026,0,1))/864e5)};
+const resetAt=i=>{const d=new Date(Date.UTC(2026,0,1+i)),y=d.getUTCFullYear(),m=d.getUTCMonth(),dd=d.getUTCDate();for(const o of[5,4]){const t=Date.UTC(y,m,dd,16+o);if(etParts(t).hour===16)return t}return Date.UTC(y,m,dd,21)};
+let today=gameDayAt(Date.now());
+const LAUNCH=342;// first game day (the one that began Dec 8, 2026 at 4 PM ET): day numbers count from here and the archive starts here
+let day=today,justGuessed=false,showImgs=false,hintShown={};
+const SCHED=(s=>s.replace(/[a-z]/gi,c=>{const b=c<"a"?65:97;return String.fromCharCode((c.charCodeAt(0)-b+19)%26+b)}).split("").reverse().join("").split("|"))("wtP|auhpN azvyM|sbvoN|yvshI|lyhtaonpU|elY zbybhzvuuhyfA|kubvT nupsithoZ|shaultlsL ylahD|uvnyvN|ylnuhnslwwvK|hyltpoJ|tlsvN uvyP|khfyK|apzhbX|kubvO sslO|zbnubM alsvpC|puupqK|lsfvnyhN|nhO aonpU|fwyhO|lyvjpauhT|yfahZ|ylazuvT azbY|ylkpwZ lzhoW|lypwthC|uvnhyK ksvN asbkH|tlsvN fhsJ|yhlinbI|onbfaV|nupkkbW rjhsI|shaultlsL oayhL|yhlisdV|ybhaulJ|dvkhoZ|fsslQ lyojV|auhpN sspO|ulrhyR|nupyloavtZ mv nbY|lbxzhyyhA|zbzhnlW|msvD lypK|llozuhI|ylrlpyoZ|tyvD lswybW|ssvyA|libJ zbvupahslN|kulpM apW|jptpT|laalsbI|uvmmpyN|uyvjpuB|udhwZ lypwthC|ojpS|hykfO|shaultlsL ypH|auhpN lypM|oalsviH|pallymL|puV|tlsvN ozlsM|ljpyahrjvJ|jyV|auhlyA|upaaL|yvtyH klahtpuH|nhO ullyN|wzpD-'v-sspD|msvD ylaupD|uvnhyK klY aulpjuH|rsvmkyhgpS|upsivN|rzpspzhI|oaphyD|shaultlsL lypM|mmpynvwwpO|rsvmylT|ksvivR|yloabvT nupyliipN|ylkuhthshZ|upsivnivO|uylcfD|lapywZ|hzbklT|zbibjjbZ|tlsvN luvaZ|yhsvZ|ylrshaZ lsipzpcuP|azvoN|fttbT|aonpD|lynV|msvdlylD|ssvuN|ybhavupT|ylwvY|ylajlwZ|hzhozrhY|lpitvG|uvalslrZ").filter(n=>M.some(m=>m.n===n));// fixed daily order: add new monsters to the END only
+const target=d=>{const sg=save.games[d];if(sg&&sg.t&&byName(sg.t))return byName(sg.t);const i=((d-LAUNCH)%SCHED.length+SCHED.length)%SCHED.length;return byName(SCHED[i])};
+const game=d=>save.games[d]||(save.games[d]={g:[],done:false,won:false,h:null,t:target(d).n});
+const byName=n=>M.find(m=>m.n===n);
+const num=(g,t,th)=>({c:g===t?"green":Math.abs(g-t)<=th?"yellow":"gray",a:g===t?"":t>g?"↑":"↓"});
+function cmp(g,t){
+ const r={};
+ r.ab=g.ab.map((v,i)=>num(v,t.ab[i],setd().hard?0:3));
+ const gt=g.t.toLowerCase(),tt=t.t.toLowerCase();
+ r.t={c:g.t===t.t?"green":(t.s.includes(gt)||g.s.includes(tt)||g.s.some(x=>t.s.includes(x)))?"yellow":"gray"};
+ let c="gray",w=0;
+ if(g.n===t.n||(g.a===t.a&&!WILD[g.n]&&!WILD[t.n]))c="green";
+ else if(WILD[g.n]||WILD[t.n]){if(wild(t,g.a)||wild(g,t.a)){c="yellow";w=1}}
+ else if(g.a==="U"||t.a==="U")c=(g.a==="N"||t.a==="N")?"yellow":"gray";
+ else{const x=AX[g.a],y=AX[t.a];if(x[0]===y[0]||x[1]===y[1])c="yellow"}
+ r.a={c,w};
+ r.z=num(SZ.indexOf(g.z),SZ.indexOf(t.z),1);
+ r.cr=num(g.cr,t.cr,Math.max(1,Math.round(t.cr*.2)));
+ r.e={c:g.e[0]===t.e[0]?"green":g.e.some(x=>t.e.includes(x))?"yellow":"gray"};
+ return r;
+}
+const fmtCR=v=>v===.125?"1/8":v===.25?"1/4":v===.5?"1/2":String(v);
+const cell=(txt,o,tip)=>`<div class="c ${o.c}${String(txt).replace(/<[^>]+>/g,"").length>9?" sm":""}"${tip?` title="${tip}"`:""}>${txt}${o.a?`<i>${o.a}</i>`:""}</div>`;
+function row(g,t,nw){
+ const r=cmp(g,t);
+ const all=[...r.ab,r.t,r.a,r.z,r.cr,r.e],cnt=k=>all.filter(x=>x.c===k).length;
+ return `<div class="grid${nw?" new":""}" role="group" aria-label="${g.n}: ${cnt("green")} green, ${cnt("yellow")} yellow, ${cnt("gray")} gray"><div class="c n">${TH[g.n]?`<img class="th" src="${TH[g.n]}" alt="" loading="lazy">`:""}${g.n}</div>${g.ab.map((v,i)=>cell(v,r.ab[i])).join("")}${cell(g.s.length?`<span class="cv">${g.t}<span class="tg">${g.s.join(", ")}</span></span>`:g.t,r.t,"Type tags: "+(g.s.join(", ")||"none"))}${cell(alName(g)+(r.a.w?" ✱":""),r.a,r.a.w?"Wildcard: one of these monsters can have more than one alignment":"")}${cell(g.z,r.z)}${cell(fmtCR(g.cr),r.cr)}${cell(g.e[0]+(g.e.length>1?" +"+(g.e.length-1):""),r.e,"Habitats: "+g.e.join(", "))}</div>`;
+}
+const head=()=>`<div class="grid"><div class="c h">Monster</div>${AB.map(a=>`<div class="c h">${a}</div>`).join("")}${["Type","Align","Size","CR","Env"].map(a=>`<div class="c h">${a}</div>`).join("")}</div>`;
+function greens(gm,t){
+ const k={t:0,cr:0,z:0};
+ gm.g.forEach(n=>{const r=cmp(byName(n),t);for(const x in k)if(r[x].c==="green")k[x]=1});
+ return k;
+}
+function render(){
+ const gm=game(day),t=target(day),n=gm.g.length;showImgs=gm.done;
+ document.body.classList.toggle("cb",save.cb);
+ 
+ $("dlab").textContent=(day===today?"Today · ":"")+"Day "+(day-LAUNCH+1);
+ $("next").disabled=day>=today;$("prev").disabled=day<=LAUNCH;
+ $("board").innerHTML=head()+gm.g.filter(byName).map((x,i,a)=>row(byName(x),t,justGuessed&&i===a.length-1)).join("");
+ let h="";
+ if(n>=5)h+=`<div class="card hint"><b>Hint 1:</b> ${t.h1}</div>`;
+ if(n>=8){
+  const k=greens(gm,t);
+  const opts=[["t","Type"],["z","Size"],["cr","CR"]].filter(o=>!k[o[0]]);
+  const val={t:t.t,z:t.z,cr:fmtCR(t.cr)};
+  if(gm.h&&!opts.find(o=>o[0]===gm.h))h+=`<div class="card hint"><b>Hint 2:</b> ${({t:"Type",z:"Size",cr:"CR"})[gm.h]}: ${val[gm.h]}</div>`;else if(!opts.length)h+=`<div class="card hint"><b>Hint 2:</b> ${t.h2}</div>`;
+  else if(gm.h)h+=`<div class="card hint"><b>Hint 2:</b> ${({t:"Type",z:"Size",cr:"CR"})[gm.h]}: ${val[gm.h]}</div>`;
+  else h+=`<div class="card hint"><b>Hint 2:</b> choose one to reveal: ${opts.map(o=>`<button data-h="${o[0]}">${o[1]}</button>`).join(" ")}</div>`;
+ }
+ $("hints").innerHTML=h;
+ {const nh=(n>=5?1:0)+(n>=8?1:0);if(hintShown[day]!==undefined&&nh>hintShown[day]){const c=$("hints").querySelectorAll(".hint");if(c.length)c[c.length-1].classList.add("new")}hintShown[day]=nh}
+ $("hints").querySelectorAll("button").forEach(b=>b.onclick=()=>{gm.h=b.dataset.h;persist();render()});
+ const m=$("msg");
+ if(gm.done){
+  m.hidden=false;
+  m.textContent=gm.won?`Solved in ${n}! It was the ${t.n}.`:`Out of guesses. It was the ${t.n}.`;
+  $("inw").hidden=true;
+  $("end").hidden=false;
+  $("end").innerHTML=endHTML(t,gm);
+ }else{m.hidden=true;$("end").hidden=true;$("inw").hidden=false;$("in").placeholder=`Guess ${n+1} of ${MAX}…`}
+ $("prog").textContent=gm.done?"Day "+(day-LAUNCH+1)+" complete":`${MAX-n} guesses left`+(n<5?` · hint 1 in ${5-n}`:n<8?` · hint 2 in ${8-n}`:"");
+ stats();
+}
+function stats(){justGuessed=false;renderHero();renderCos();scrubStrip();{const o=game(today).done||save.dev;$("libb").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-'+(o?"book":"lock")+'"/></svg><span>Library</span>';$("libb").classList.toggle("locked",!o)}
+ const ds=Object.keys(save.games).map(Number).filter(d=>save.games[d].done).sort((a,b)=>a-b);
+ const w=ds.filter(d=>save.games[d].won);
+ const live=d=>save.games[d]&&save.games[d].done&&save.games[d].won&&save.games[d].live!==false;let st=0;for(let d=(save.games[today]&&save.games[today].done)?today:today-1;live(d);d--)st++;
+ let best=0,run=0,prev=-9;
+ ds.filter(d=>save.games[d].live!==false).forEach(d=>{if(save.games[d].won){run=(d===prev+1&&run>0)?run+1:1;prev=d;best=Math.max(best,run)}else{run=0;prev=d}});
+ const avg=w.length?(w.reduce((s,d)=>s+save.games[d].g.length,0)/w.length).toFixed(1):"–";
+ $("stats").innerHTML=[["Played",ds.length],["Win rate",ds.length?Math.round(100*w.length/ds.length)+"%":"–"],["Streak",st],["Best streak",best],["Avg. guesses",avg],["Bestiary",Object.keys(dex()).length+"/"+M.length]].map(s=>`<div class="sb"><b>${s[1]}</b><span>${s[0]}</span></div>`).join("");
+ const cnt=Array(MAX).fill(0);w.forEach(d=>cnt[save.games[d].g.length-1]++);const mx=Math.max(1,...cnt);
+ $("dist").innerHTML=!w.length?"<p class='legend'>No wins yet. Your first win fills in this chart.</p>":"<p class='legend'>Wins by number of guesses</p>"+cnt.map((c,i)=>`<div class="bar2"><span>${i+1}</span><div style="width:${4+96*c/mx}%${c?"":";background:var(--bd);color:var(--fg)"}">${c}</div></div>`).join("");
+}
+let sel=-1,list=[];
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const ALIAS={trex:"Tyrannosaurus Rex",tyrannosaur:"Tyrannosaurus Rex",griffin:"Griffon",gryphon:"Griffon",incubus:"Succubus",succubusincubus:"Succubus",wisp:"Will-o'-Wisp",willothewisp:"Will-o'-Wisp",genie:"Djinni",djinn:"Djinni",ifrit:"Efreeti",efreet:"Efreeti",lycanthrope:"Werewolf",cube:"Gelatinous Cube",jelly:"Ochre Jelly",pudding:"Black Pudding",trapper:"Mimic",chest:"Mimic"};
+function suggest(){
+ const q=norm($("in").value),gm=game(day);$("inmsg").hidden=true;
+ const rank=m=>{const k=norm(m.n);return k===q?0:k.startsWith(q)?1:m.n.toLowerCase().split(/[\s-']+/).some(w=>norm(w).startsWith(q))?2:k.includes(q)?3:Object.keys(ALIAS).some(a=>ALIAS[a]===m.n&&a.startsWith(q))?4:9};
+ list=q?M.filter(m=>!gm.g.includes(m.n)).map(m=>[rank(m),m]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].n.localeCompare(b[1].n)).map(x=>x[1]).slice(0,8):[];
+ sel=list.length?0:-1;
+ $("sug").hidden=!list.length;
+ $("sug").innerHTML=list.map((m,i)=>`<li data-i="${i}" id="sg${i}" role="option" aria-selected="${i===sel}" class="${i===sel?"s":""}">${m.n}</li>`).join("");$("in").setAttribute("aria-activedescendant",sel>=0?"sg"+sel:"")
+ $("sug").querySelectorAll("li").forEach(l=>l.onmousedown=e=>{e.preventDefault();guess(list[+l.dataset.i])});
+}
+let skipRev=null;
+function guess(m){
+ const gm=game(day),t=target(day);
+ if(gm.done||gm.g.includes(m.n))return;
+ gm.g.push(m.n);justGuessed=true;
+ if(m.n===t.n){gm.done=true;gm.won=true}
+ else if(gm.g.length>=MAX){gm.done=true;gm.won=false}
+ if(gm.done)gm.live=day===today;
+ persist();$("in").value="";suggest();render();
+ {const rows=document.querySelectorAll("#board .grid"),last=rows[rows.length-1];if(last){$("live").textContent=last.getAttribute("aria-label")+(gm.done?(gm.won?". Solved!":". Out of guesses."):"");try{last.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}}}
+ const ms=roll(rollVal(m,t));if(gm.done){clearTimeout(guess.rt);const go=()=>{clearTimeout(guess.rt);skipRev=null;showReveal()};skipRev=ms?go:null;guess.rt=setTimeout(go,document.body.classList.contains("rm")?300:(ms?ms-400:(gm.won?3600:2900)))}
+}
+$("in").oninput=suggest;
+$("in").onkeydown=e=>{
+ if(e.key==="ArrowDown"&&list.length){sel=(sel+1)%list.length}
+ else if(e.key==="ArrowUp"&&list.length){sel=(sel-1+list.length)%list.length}
+ else if(e.key==="Enter"&&list[sel]){guess(list[sel]);return}
+ else if(e.key==="Enter"&&norm($("in").value)){const v=$("in").value.trim(),gm=game(day),hit=M.find(m=>norm(m.n)===norm(v));$("inmsg").textContent=hit&&gm.g.includes(hit.n)?`You already guessed ${hit.n}.`:`“${v}” isn’t in the Monsterdle bestiary. Try the monster list.`;$("inmsg").hidden=false;return}
+ else return;
+ e.preventDefault();
+ $("sug").querySelectorAll("li").forEach((l,i)=>l.className=i===sel?"s":"");
+};
+$("in").onblur=()=>{$("sug").hidden=true};
+
+$("prev").onclick=()=>{day--;render()};
+$("next").onclick=()=>{day++;render()};
+$("how").onclick=()=>openTut();const fillZones=()=>{const n=resetAt(today),Z=[["Eastern","America/New_York"],["Central","America/Chicago"],["Mountain","America/Denver"],["Pacific","America/Los_Angeles"],["London","Europe/London"],["Berlin","Europe/Berlin"],["Sydney","Australia/Sydney"]];let me="";try{me=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+ $("zones").textContent="The next monster arrives at "+fmtT(n)+" your time. In other time zones: "+Z.map(z=>z[0]+" "+fmtT(n,z[1])).join(", ")+"."};
+$("privb").onclick=e=>{e.preventDefault();$("priv").showModal()};
+$("rulesb").onclick=()=>{fillZones();$("dlg").showModal()};
+function roll(f){if(document.body.classList.contains("rm"))return;if(window.D3&&D3.ok)return roll3(f);
+ const r=$("roll"),dd=r.querySelector(".dd"),n=r.querySelector(".n"),mi=r.querySelector(".dimg"),crit=f===20,id=cos().dice,fr=DFR[id],anim=fr&&(id!=="hydra"||prog().L>=3),fm=anim&&FILM[id],T=crit?2000:1500,H=crit?3200:2000;
+ clearTimeout(rollT);(roll.timers||[]).forEach(clearTimeout);roll.timers=[];const later=(fn,ms)=>roll.timers.push(setTimeout(fn,ms));
+ r.classList.remove("out","go","crit","fail","mid","intro");dd.classList.toggle("film",!!fm);dd.classList.toggle("wide",!!(fm&&fm.wide));r.hidden=false;void r.offsetWidth;dd.style.animationDuration=T+"ms";r.classList.add("go");
+ r.querySelector(".lbl").textContent="";
+ if(fr)mi.src=fr[0];
+ const finish=()=>{r.querySelector(".lbl").textContent=crit?"NAT 20!":f===1?"Natural 1… ouch":"";
+  if(crit){r.classList.add("crit");burst(fr?PART[id]:null)}else if(anim&&f>=14)burst(PART[id].slice(0,2));
+  if(f===1){r.classList.add("fail");const m=document.querySelector("main");m.classList.add("shake");setTimeout(()=>m.classList.remove("shake"),600)}};
+ const land=()=>{n.textContent=f;r.classList.add("mid");
+  if(fm){const end=filmEnd(fm,f);mi.src=fr[Math.min(end,fm.tumble-1)];let k=0;
+   for(let x=fm.from;x<=end;x++,k++)later(()=>{mi.src=fr[x]},k*fm.ms);later(finish,k*fm.ms);return}
+  if(fr){let idx=0;if(anim)for(const st of STEPS[id])if(f>=st[0])idx=st[1];
+   if(crit&&anim&&SEQ[id])SEQ[id].forEach((x,j)=>later(()=>{mi.src=fr[x]},j*650));else mi.src=fr[idx]}
+  finish()};
+ let i=0;const iv=setInterval(()=>{n.textContent=1+Math.floor(Math.random()*20);if(fm)mi.src=fr[Math.floor(i*65/fm.ms)%fm.tumble];if(++i>T*.9/65){clearInterval(iv);land()}},65);
+ const extra=fm?Math.max(0,filmEnd(fm,f)-fm.from+1)*fm.ms:0;
+ if(sndOn)sfx(f,T*1.45);
+ rollT=setTimeout(()=>{r.classList.add("out");rollT=setTimeout(()=>{r.hidden=true;r.classList.remove("out")},800)},T*.9+H+Math.max(0,extra))}
+const fmtT=(t,z)=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",timeZone:z});
+function tick(){const gi=gameDayAt(Date.now());if(gi!==today){const was=day===today;today=gi;if(was)day=gi;render()}const nt=resetAt(today),ms=Math.max(0,nt-Date.now());$("reset").textContent=`Next monster in ${Math.floor(ms/36e5)}h ${Math.floor(ms%36e5/6e4)}m · 4 PM ET is ${new Date(nt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",timeZoneName:"short"})} for you`}
+const nt0=resetAt(today);
+$("zones").textContent="New monster every day at 4 PM Eastern: "+[["Pacific","America/Los_Angeles"],["UK","Europe/London"],["Central Europe","Europe/Berlin"],["India","Asia/Kolkata"],["Japan","Asia/Tokyo"],["Sydney","Australia/Sydney"]].map(z=>z[0]+" "+fmtT(nt0,z[1])).join(" · ")+".";
+setInterval(tick,30000);
+// Add monster descriptions here as: "Monster Name":"Description text"
+const DESC={"Lich":"An aggressively calculating undead archmage that wields lethal necromancy and destroys intruders to protect its hidden phylactery.","Tarrasque":"A mindless, hyper-aggressive engine of destruction that wakes solely to devour cities and swallow entire armies whole.","Ancient Red Dragon":"A ruthlessly territorial, arrogant apex predator that incinerates trespassers with scorching fire breath and hoards immense wealth.","Kraken":"A deeply malicious aquatic leviathan that crushes ships with massive tentacles and calls down lightning storms at sea.","Balor":"A hyper-aggressive abyssal demon general that charges into battle with a fiery whip and lightning blade, exploding upon death.","Pit Fiend":"A tyrannical, methodical devil commander that crushes foes with brute strength, poison bites, and infernal fire magic.","Solar":"A noble, fiercely protective celestial champion that strikes down evil without hesitation using a flying greatsword and slaying arrows.","Adult Gold Dragon":"A wise, protective metallic dragon that avoids unnecessary bloodshed but swiftly punishes tyranny with fire and weakening gas.","Vampire":"A predatory, manipulative undead noble that charms victims, drains blood, and retreats into mist or bats if cornered.","Purple Worm":"A relentlessly hungry subterranean titan that burrows through solid rock and swallows prey whole without warning.","Mimic":"A patient, opportunistic ambush predator that disguises itself as everyday dungeon objects to trap and eat greedy adventurers.","Owlbear":"A ferociously territorial forest predator known for blind aggression and tearing prey apart with beak and claws.","Gelatinous Cube":"A mindless, transparent dungeon hazard that silently absorbs and dissolves anything unfortunate enough to walk into it.","Banshee":"A hateful, grief-stricken undead spirit that aggressively attacks the living with a wail capable of stopping hearts instantly.","Roper":"A patient subterranean ambush hunter disguised as a stalagmite that reels prey into its jaws with sticky tendrils.","Gorgon":"A hyper-aggressive, iron-plated bull that tramples intruders and exhales gas that turns living flesh to solid stone.","Cloaker":"A paranoid, stealthy aberration that disguises itself as a dark cloak and drops from ceilings to smother victims' faces.","Black Pudding":"A mindless, corrosive ooze that relentlessly pursues warmth, dissolving metal armor and splitting in two when slashed.","Hydra":"A ravenous, territorial multi-headed reptile that grows two new heads for every one severed unless burned with fire.","Gibbering Mouther":"An erratic, insane mass of eyes and mouths that drives nearby creatures into confusion before engulfing and biting them.","Hill Giant":"A dim-witted, endlessly hungry brute that bullies smaller creatures and smashes anything in its path for food.","Fire Giant":"A disciplined, militaristic giant smith that enslaves captives and crushes enemies with scorching steel weapons.","Frost Giant":"A fierce, battle-hungry raider that respects only physical strength and cleaves foes with massive greataxes.","Minotaur":"A savage, bloodthirsty labyrinth hunter that charges down prey with lethal horns and never loses its sense of direction.","Goblin":"A cowardly, opportunistic scavenger that relies on ambushes, traps, and superior numbers to overwhelm travelers.","Orc":"A fiercely aggressive tribal warrior that rushes headlong into melee combat to overwhelm enemies with brutal force.","Kobold":"A skittish, trap-making tunnel dweller that avoids fair fights, attacking only in tightly coordinated packs.","Bugbear":"A lazy yet brutally effective ambush predator that stalks prey silently and strikes with surprising reach.","Hobgoblin":"A highly disciplined, tactical soldier that fights in tight formations to overwhelm foes through military precision.","Gnoll":"A frenzied, demonic scavenger driven by insatiable hunger to slaughter and devour everything in its path.","Iron Golem":"An emotionless, relentless construct guardian that obeys its creator's orders, breathing poison and healing from fire.","Stone Golem":"An implacable, unthinking sentinel that magically slows down intruders before pummeling them with heavy stone fists.","Flesh Golem":"A stitched-together construct that normally follows orders calmly but flies into an uncontrollable berserk rage if burned.","Succubus":"A deceptive, manipulative fiend that avoids direct fights, preferring to charm mortals and drain their souls with a kiss.","Night Hag":"A cruel, scheming planar witch that haunts victims' nightmares from the Ethereal Plane to slowly steal their souls.","Skeleton":"A mindless undead minion that relentlessly executes its master's simple combat commands until shattered.","Zombie":"A slow, relentless undead corpse that ignores pain and refuses to stay down even after taking lethal blows.","Ghost":"A tormented, erratic spirit that passes through walls to frighten the living or possess their bodies directly.","Wraith":"A hateful, sunlight-fearing shadow that drains life energy from the living and raises slain victims as specters.","Mummy":"A fiercely territorial tomb guardian that paralyzes intruders with dread and inflicts a deadly rotting curse on touch.","Fire Elemental":"A volatile, destructive spirit of living flame that sets everything it touches ablaze while avoiding water.","Water Elemental":"A surging, relentless wave of living liquid that engulfs prey inside its body to crush and drown them.","Air Elemental":"A fast, unpredictable living whirlwind that batters enemies with gale-force winds and flings them across rooms.","Earth Elemental":"A stoic, unstoppable boulder-like spirit that glides effortlessly through solid stone to ambush foes from below.","Efreeti":"An arrogant, tyrannical fire genie that scorches insolent mortals with flames and commands lesser creatures as slaves.","Green Hag":"A spiteful, deceptive forest witch that mimics innocent voices to lure kind-hearted travelers into deadly traps.","Treant":"A slow-to-anger, protective forest guardian that turns fiercely aggressive against anyone threatening its woodland home with fire or axes.","Shambling Mound":"A relentless, mindless mass of swamp vegetation that engulfs prey and grows stronger when struck by lightning.","Phase Spider":"A cunning, solitary ambush hunter that shifts into the Ethereal Plane to vanish and strike prey from behind.","Will-o'-Wisp":"A malicious, floating swamp light that mimics lanterns to lure travelers into bogs and feed on their dying terror.","Aboleth":"An ancient, calculating aquatic mastermind that enslaves minds with psychic powers and curses victims to breathe only water.","Rust Monster":"A docile-looking subterranean insectoid that aggressively charges armored foes solely to corrode and eat their metal gear.","Werewolf":"A savage, bloodthirsty shapeshifter immune to ordinary steel that hunts in packs under the full moon.","Troll":"A ravenous, hyper-aggressive giant that rapidly regenerates from any wound unless burned with fire or acid.","Ogre":"A dim-witted, quick-tempered brute that relies on massive strength and a heavy club to smash smaller foes.","Basilisk":"A slow, territorial eight-legged reptile whose direct eye contact turns living creatures into solid stone.","Cockatrice":"A jittery, aggressive avian-reptile hybrid whose frantic bites temporarily petrify victims for twenty-four hours.","Manticore":"A cruel, opportunistic flying predator that circles out of sword reach while pelting prey with lethal tail spikes.","Chimera":"A chaotic, vicious three-headed monster that combines feline pounces, ramming horns, and fiery dragon breath.","Wyvern":"An aggressive, animalistic lesser dragon that swoops down from mountain peaks to impale prey with a venomous stinger.","Medusa":"A paranoid, solitary cursed mortal that lurks in ruins and turns intruders into stone statues with a single glance.","Bulette":"A hyper-aggressive subterranean \"landshark\" that bursts out of the dirt to devour horses and armored travelers.","Otyugh":"A territorial, trash-eating sewer dweller that grabs prey with spiked tentacles and infects victims with filthy bites.","Ettin":"A loud, belligerent two-headed giant that bickers with itself while swinging two heavy weapons simultaneously.","Oni":"A cunning, cruel magical ogre that turns invisible and shapeshifts to infiltrate villages and abduct victims at night.","Rakshasa":"A manipulative, sadistic tiger-headed fiend immune to lower-level magic that infiltrates high society in disguise.","Imp":"A sneaky, cowardly minor devil that spies invisibly and strikes unwary targets with a venomous tail stinger.","Quasit":"A spiteful, chaotic minor demon that shapeshifts into vermin to ambush and terrify mortal targets.","Hell Hound":"A relentless, savage infernal tracker that hunts in packs and scorches prey with fiery breath.","Nightmare":"A malevolent, flaming steed that tramples enemies with burning hooves and slips across planar boundaries.","Unicorn":"A noble, fiercely protective celestial guardian that heals allies and banishes evil from its sacred forest.","Pegasus":"A proud, shy winged steed that flees from evil creatures but loyally carries worthy heroes through the skies.","Griffon":"A fierce, territorial aerial hunter that dives from cliffside nests to carry off horses and unwary travelers.","Hippogriff":"A skittish yet protective winged hybrid that defends its territory with sharp talons and a snapping beak.","Harpy":"A cruel, scavenging winged predator that lures travelers off cliffs with an enchanting, hypnotic song.","Centaur":"A proud, vigilant nomadic warrior that charges down trespassers with heavy lances and accurate longbows.","Satyr":"A carefree, mischievous fey trickster that prefers magical music, pranks, and revelry over lethal combat.","Dryad":"A shy, protective woodland spirit that charms intruders to peacefully escort them away from her sacred tree.","Sprite":"A tiny, cautious forest scout that hides invisibly and puts intruders to sleep with poisoned miniature arrows.","Doppelganger":"A secretive, opportunistic shapeshifter that reads surface thoughts to impersonate victims and strike by surprise.","Gargoyle":"A patient, sadistic living statue that perches motionless on rooftops before swooping down to shred victims.","Invisible Stalker":"A relentless, permanently unseen air elemental assassin bound to track and eliminate a single target.","Salamander":"A cruel, hot-tempered fire elemental smith that sears foes with molten scales and red-hot iron spears.","Djinni":"A proud, hospitable air genie that prefers storytelling and bargains, but blasts enemies with roaring whirlwinds if provoked.","Animated Armor":"A mindless, unyielding construct sentinel that silently attacks anyone who enters a restricted room.","Rug of Smothering":"A deceptive, motionless floor trap that wraps tightly around intruders to suffocate and crush them.","Clay Golem":"A relentless, unstoppable temple guardian that crushes intruders and flies into an uncontrollable rage when damaged.","Ghoul":"A ravenous, pack-hunting undead scavenger that paralyzes living prey with filthy claws before feeding.","Wight":"A cold, tactical undead warrior that drains life force with its touch and raises slain enemies as loyal zombies.","Shadow":"A stealthy, light-hating undead silhouette that ambushes from darkness and drains a victim's physical Strength.","Specter":"A hateful, incorporeal spirit that flies straight through walls to drain the maximum life energy of the living.","Vampire Spawn":"A feral, blood-starved undead servant that climbs walls to ambush prey under its master's strict control.","Ochre Jelly":"A slow, relentless subterranean ooze that dissolves organic flesh and splits into smaller copies when slashed or shocked.","Shrieker":"A harmless, immobile underground mushroom that emits a deafening wail to alert nearby predators whenever disturbed.","Violet Fungus":"A slow, mindless subterranean mushroom that lashes out with rotting tendrils if creatures wander too close.","Lizardfolk":"A pragmatic, territorial swamp hunter that defends its tribal wetlands fiercely without malice or wasted effort.","Merfolk":"A peaceful, cautious aquatic humanoid that trades with coastal sailors and defends coral reefs from sea monsters.","Tyrannosaurus Rex":"A massive, hyper-aggressive apex dinosaur that crushes prey in colossal jaws while swatting foes with its tail.","Dire Wolf":"A fierce, coordinated pack hunter that knocks human-sized prey flat to the ground with powerful bites.","Winter Wolf":"A cunning, evil arctic pack predator that ambushes frozen caravans using freezing breath and coordinated tactics."};
+$("lt").innerHTML='<option value="">All types</option>'+[...new Set(M.map(m=>m.t))].sort().map(t=>`<option>${t}</option>`).join("");
+// Bestiary: a monster is discovered once you finish a day where it was the target (🏆 solved, 📖 revealed)
+const RANKS=[[1,"Curious Novice"],[10,"Page Turner"],[25,"Lorekeeper"],[50,"Loremaster"],[75,"Archivist"],[100,"Master of the Manual"]];
+function dex(){const D={};if(save.dev){M.forEach(m=>{D[m.n]="won"});return D}Object.keys(save.games).map(Number).sort((x,y)=>x-y).forEach(d=>{const g=save.games[d];if(!g.done)return;const t=(g.t&&byName(g.t))?g.t:target(d).n;D[t]=(D[t]==="won"||g.won)?"won":"lost"});return D}
+let libN=24;
+function emptyLib(fl,n){return fl==="found"&&n===0?'<p style="grid-column:1/-1;text-align:center">📜 Your bestiary is empty.<br>Finish a day and the first page fills itself in.</p>':"<p>No monsters match.</p>"}
+function renderLib(){const q=$("lq").value.trim().toLowerCase(),ty=$("lt").value,fl=$("lf").value,D=dex(),n=Object.keys(D).length,pct=Math.round(100*n/M.length),rk=RANKS.filter(r=>n>=r[0]).pop();
+ $("lprog").innerHTML=`<div class="legend"><b>${n} / ${M.length}</b> discovered (${pct}%)${rk?" · "+rk[1]:""}</div><div class="xpbar"><i style="width:${pct}%"></i></div>`;
+ const L=M.filter(m=>{const k=D[m.n];if(fl==="found"&&!k)return false;if(fl==="missing"&&k)return false;if(!k)return !q&&!ty;return(!q||m.n.toLowerCase().includes(q))&&(!ty||m.t===ty)}).sort((x,y)=>x.n.localeCompare(y.n));
+ $("ll").innerHTML=L.slice(0,libN).map(m=>{const k=D[m.n];return !k?`<div class="lc lock"><div class="lq">${IMG[m.n]?`<img class="lim sil" loading="lazy" decoding="async" src="${IMG[m.n]}" alt="">`:"❔"}</div><b>???</b><div class="legend">Undiscovered. Finish a day where it is the monster to unlock it.</div></div>`:`<div class="lc">${IMG[m.n]?`<img class="lim" loading="lazy" decoding="async" src="${IMG[m.n]}" alt="${m.n}">`:""}<b>${m.n}</b> ${k==="won"?"🏆":"📖"}<div class="legend">${m.t}${m.s.length?" · "+m.s.join(", "):""}<br>${m.z} · CR ${fmtCR(m.cr)} · ${alName(m)}</div><div class="ab">${AB.map((a,i)=>`<span>${a}<b>${m.ab[i]}</b></span>`).join("")}</div><div class="legend">${m.e.join(", ")}</div><p>${DESC[m.n]||"<i>Description coming soon.</i>"}</p></div>`}).join("")+(L.length>libN?`<div style="grid-column:1/-1;text-align:center"><button id="lmore">Show more (${L.length-libN} left)</button></div>`:"")||emptyLib(fl,n)}
+const libReset=()=>{libN=24;renderLib()};$("lq").oninput=libReset;$("lt").onchange=libReset;$("lf").onchange=libReset;
+$("mlistb").onclick=()=>{const gm=game(day);$("mll").innerHTML=[...M].sort((a,b)=>a.n.localeCompare(b.n)).map(m=>`<button type="button" data-n="${m.n}" style="display:block;width:100%;text-align:left;margin:2px 0;border:0;background:none;padding:4px 2px;${gm.g.includes(m.n)?"opacity:.4;text-decoration:line-through":""}">${m.n}</button>`).join("");$("mlist").showModal()};
+$("mll").onclick=e=>{const n=e.target.dataset&&e.target.dataset.n,m=n&&byName(n),gm=game(day);if(!m||gm.done||gm.g.includes(n))return;$("mlist").close();guess(m)};
+$("ll").onclick=e=>{if(e.target.id==="lmore"){libN+=24;renderLib()}};
+const IMG={"Lich": "img/lich.webp", "Tarrasque": "img/tarrasque.webp", "Ancient Red Dragon": "img/ancient-red-dragon.webp", "Kraken": "img/kraken.webp", "Balor": "img/balor.webp", "Pit Fiend": "img/pit-fiend.webp", "Solar": "img/solar.webp", "Adult Gold Dragon": "img/adult-gold-dragon.webp", "Vampire": "img/vampire.webp", "Purple Worm": "img/purple-worm.webp", "Mimic": "img/mimic.webp", "Owlbear": "img/owlbear.webp", "Gelatinous Cube": "img/gelatinous-cube.webp", "Banshee": "img/banshee.webp", "Roper": "img/roper.webp", "Gorgon": "img/gorgon.webp", "Black Pudding": "img/black-pudding.webp", "Hydra": "img/hydra.webp", "Gibbering Mouther": "img/gibbering-mouther.webp", "Hill Giant": "img/hill-giant.webp", "Fire Giant": "img/fire-giant.webp", "Frost Giant": "img/frost-giant.webp", "Minotaur": "img/minotaur.webp", "Goblin": "img/goblin.webp", "Orc": "img/orc.webp", "Kobold": "img/kobold.webp", "Bugbear": "img/bugbear.webp", "Hobgoblin": "img/hobgoblin.webp", "Gnoll": "img/gnoll.webp", "Iron Golem": "img/iron-golem.webp", "Stone Golem": "img/stone-golem.webp", "Flesh Golem": "img/flesh-golem.webp", "Succubus": "img/succubus.webp", "Night Hag": "img/night-hag.webp", "Skeleton": "img/skeleton.webp", "Zombie": "img/zombie.webp", "Ghost": "img/ghost.webp", "Wraith": "img/wraith.webp", "Mummy": "img/mummy.webp", "Fire Elemental": "img/fire-elemental.webp", "Water Elemental": "img/water-elemental.webp", "Air Elemental": "img/air-elemental.webp", "Earth Elemental": "img/earth-elemental.webp", "Efreeti": "img/efreeti.webp", "Green Hag": "img/green-hag.webp", "Treant": "img/treant.webp", "Shambling Mound": "img/shambling-mound.webp", "Phase Spider": "img/phase-spider.webp", "Will-o'-Wisp": "img/will-o-wisp.webp", "Aboleth": "img/aboleth.webp", "Rust Monster": "img/rust-monster.webp", "Werewolf": "img/werewolf.webp", "Troll": "img/troll.webp", "Ogre": "img/ogre.webp", "Basilisk": "img/basilisk.webp", "Cockatrice": "img/cockatrice.webp", "Manticore": "img/manticore.webp", "Chimera": "img/chimera.webp", "Wyvern": "img/wyvern.webp", "Medusa": "img/medusa.webp", "Bulette": "img/bulette.webp", "Otyugh": "img/otyugh.webp", "Ettin": "img/ettin.webp", "Oni": "img/oni.webp", "Rakshasa": "img/rakshasa.webp", "Imp": "img/imp.webp", "Quasit": "img/quasit.webp", "Hell Hound": "img/hell-hound.webp", "Nightmare": "img/nightmare.webp", "Unicorn": "img/unicorn.webp", "Pegasus": "img/pegasus.webp", "Griffon": "img/griffon.webp", "Hippogriff": "img/hippogriff.webp", "Harpy": "img/harpy.webp", "Centaur": "img/centaur.webp", "Satyr": "img/satyr.webp", "Dryad": "img/dryad.webp", "Sprite": "img/sprite.webp", "Doppelganger": "img/doppelganger.webp", "Gargoyle": "img/gargoyle.webp", "Invisible Stalker": "img/invisible-stalker.webp", "Salamander": "img/salamander.webp", "Djinni": "img/djinni.webp", "Animated Armor": "img/animated-armor.webp", "Rug of Smothering": "img/rug-of-smothering.webp", "Clay Golem": "img/clay-golem.webp", "Ghoul": "img/ghoul.webp", "Wight": "img/wight.webp", "Shadow": "img/shadow.webp", "Specter": "img/specter.webp", "Vampire Spawn": "img/vampire-spawn.webp", "Ochre Jelly": "img/ochre-jelly.webp", "Shrieker": "img/shrieker.webp", "Violet Fungus": "img/violet-fungus.webp", "Lizardfolk": "img/lizardfolk.webp", "Merfolk": "img/merfolk.webp", "Tyrannosaurus Rex": "img/tyrannosaurus-rex.webp", "Dire Wolf": "img/dire-wolf.webp", "Winter Wolf": "img/winter-wolf.webp"};const TH={"Lich": "img/t/lich.webp", "Tarrasque": "img/t/tarrasque.webp", "Ancient Red Dragon": "img/t/ancient-red-dragon.webp", "Kraken": "img/t/kraken.webp", "Balor": "img/t/balor.webp", "Pit Fiend": "img/t/pit-fiend.webp", "Solar": "img/t/solar.webp", "Adult Gold Dragon": "img/t/adult-gold-dragon.webp", "Vampire": "img/t/vampire.webp", "Purple Worm": "img/t/purple-worm.webp", "Mimic": "img/t/mimic.webp", "Owlbear": "img/t/owlbear.webp", "Gelatinous Cube": "img/t/gelatinous-cube.webp", "Banshee": "img/t/banshee.webp", "Roper": "img/t/roper.webp", "Gorgon": "img/t/gorgon.webp", "Black Pudding": "img/t/black-pudding.webp", "Hydra": "img/t/hydra.webp", "Gibbering Mouther": "img/t/gibbering-mouther.webp", "Hill Giant": "img/t/hill-giant.webp", "Fire Giant": "img/t/fire-giant.webp", "Frost Giant": "img/t/frost-giant.webp", "Minotaur": "img/t/minotaur.webp", "Goblin": "img/t/goblin.webp", "Orc": "img/t/orc.webp", "Kobold": "img/t/kobold.webp", "Bugbear": "img/t/bugbear.webp", "Hobgoblin": "img/t/hobgoblin.webp", "Gnoll": "img/t/gnoll.webp", "Iron Golem": "img/t/iron-golem.webp", "Stone Golem": "img/t/stone-golem.webp", "Flesh Golem": "img/t/flesh-golem.webp", "Succubus": "img/t/succubus.webp", "Night Hag": "img/t/night-hag.webp", "Skeleton": "img/t/skeleton.webp", "Zombie": "img/t/zombie.webp", "Ghost": "img/t/ghost.webp", "Wraith": "img/t/wraith.webp", "Mummy": "img/t/mummy.webp", "Fire Elemental": "img/t/fire-elemental.webp", "Water Elemental": "img/t/water-elemental.webp", "Air Elemental": "img/t/air-elemental.webp", "Earth Elemental": "img/t/earth-elemental.webp", "Efreeti": "img/t/efreeti.webp", "Green Hag": "img/t/green-hag.webp", "Treant": "img/t/treant.webp", "Shambling Mound": "img/t/shambling-mound.webp", "Phase Spider": "img/t/phase-spider.webp", "Will-o'-Wisp": "img/t/will-o-wisp.webp", "Aboleth": "img/t/aboleth.webp", "Rust Monster": "img/t/rust-monster.webp", "Werewolf": "img/t/werewolf.webp", "Troll": "img/t/troll.webp", "Ogre": "img/t/ogre.webp", "Basilisk": "img/t/basilisk.webp", "Cockatrice": "img/t/cockatrice.webp", "Manticore": "img/t/manticore.webp", "Chimera": "img/t/chimera.webp", "Wyvern": "img/t/wyvern.webp", "Medusa": "img/t/medusa.webp", "Bulette": "img/t/bulette.webp", "Otyugh": "img/t/otyugh.webp", "Ettin": "img/t/ettin.webp", "Oni": "img/t/oni.webp", "Rakshasa": "img/t/rakshasa.webp", "Imp": "img/t/imp.webp", "Quasit": "img/t/quasit.webp", "Hell Hound": "img/t/hell-hound.webp", "Nightmare": "img/t/nightmare.webp", "Unicorn": "img/t/unicorn.webp", "Pegasus": "img/t/pegasus.webp", "Griffon": "img/t/griffon.webp", "Hippogriff": "img/t/hippogriff.webp", "Harpy": "img/t/harpy.webp", "Centaur": "img/t/centaur.webp", "Satyr": "img/t/satyr.webp", "Dryad": "img/t/dryad.webp", "Sprite": "img/t/sprite.webp", "Doppelganger": "img/t/doppelganger.webp", "Gargoyle": "img/t/gargoyle.webp", "Invisible Stalker": "img/t/invisible-stalker.webp", "Salamander": "img/t/salamander.webp", "Djinni": "img/t/djinni.webp", "Animated Armor": "img/t/animated-armor.webp", "Rug of Smothering": "img/t/rug-of-smothering.webp", "Clay Golem": "img/t/clay-golem.webp", "Ghoul": "img/t/ghoul.webp", "Wight": "img/t/wight.webp", "Shadow": "img/t/shadow.webp", "Specter": "img/t/specter.webp", "Vampire Spawn": "img/t/vampire-spawn.webp", "Ochre Jelly": "img/t/ochre-jelly.webp", "Shrieker": "img/t/shrieker.webp", "Violet Fungus": "img/t/violet-fungus.webp", "Lizardfolk": "img/t/lizardfolk.webp", "Merfolk": "img/t/merfolk.webp", "Tyrannosaurus Rex": "img/t/tyrannosaurus-rex.webp", "Dire Wolf": "img/t/dire-wolf.webp", "Winter Wolf": "img/t/winter-wolf.webp"};// monster images go here as embedded data: URIs, e.g. "Lich":"data:image/png;base64,..."
+const EMO={Aberration:"👁️",Beast:"🐺",Celestial:"😇",Construct:"🤖",Dragon:"🐉",Elemental:"🌪️",Fey:"🧚",Fiend:"😈",Giant:"🗿",Humanoid:"🧌",Monstrosity:"🦑",Ooze:"🟢",Plant:"🌳",Undead:"💀"};
+// Roll value: 1 when every cell is gray, 20 when every cell is green (yellow counts half)
+const rollVal=(g,t)=>{const r=cmp(g,t),a=[...r.ab,r.t,r.a,r.z,r.cr,r.e];return Math.max(1,Math.round(1+19*a.reduce((s,x)=>s+(x.c==="green"?1:x.c==="yellow"?.5:0),0)/a.length))};
+const pic=t=>IMG[t.n]?`<div class="pic big"><img src="${IMG[t.n]}" alt="${t.n}"></div>`:`<div class="pic"><svg><use href="#d20"/></svg>${IMG[t.n]?`<img src="${IMG[t.n]}" alt="${t.n}">`:EMO[t.t]||"🎲"}</div>`;
+const facts=t=>`<div class="legend">${t.t}${t.s.length?" · "+t.s.join(", "):""} · ${t.z} · CR ${fmtCR(t.cr)} · ${alName(t)}</div><div class="ab" style="justify-content:center">${AB.map((a,i)=>`<span>${a}<b>${t.ab[i]}</b></span>`).join("")}</div><div class="legend">Habitats: ${t.e.join(", ")}</div><p>${DESC[t.n]||"<i>Description coming soon.</i>"}</p>`;
+const REWARD="🎁 Unlocked: today’s Monster Library entry";
+function endHTML(t,gm){return `<div style="text-align:center"><b>${gm.won?"🎉 You found it!":"💀 It got away!"}</b> It was the <b>${t.n}</b>.</div>${IMG[t.n]?`<div style="text-align:center"><img src="${IMG[t.n]}" alt="${t.n}" style="max-height:170px"></div>`:""}${facts(t)}<div class="legend" style="text-align:center">${REWARD}</div><div class="legend" style="text-align:center">+${xpOf(gm)} XP earned</div><div style="text-align:center;margin-top:6px"><button onclick="showReveal()">Show reveal</button> <button onclick="openLib()">Open Library</button> <button onclick="openShare()">📤 Share</button></div>`}
+function showReveal(){const t=target(day),gm=game(day),d=$("rev");$("revc").innerHTML=`<h2 style="margin:0 0 4px">${gm.won?"🎉 NAT 20!":"💀 Critical fail!"}</h2><div>${gm.won?"It was the":"It was actually the"} <b>${t.n}</b></div>${pic(t)}${facts(t)}<p class="legend">${REWARD}</p>${xpLine(gm)}`;d.classList.remove("in");void d.offsetWidth;d.classList.add("in");d.showModal()}
+const GOOF=["A very tired Gelatinous Cube blocks the Library door. It says: \"No spoilers until you finish today’s monster.\"","You rolled a 3 on Persuasion. The skeleton librarian points at his \"SHHH\" sign. Finish today’s monster first!","The Library door is actually a Mimic. It bit you. Guess today’s monster, then we’ll talk.","Roll for stealth… natural 1! A Banshee shrieks \"NO PEEKING!\" Finish today’s game to get in.","The Library is guarded by a Goblin with a clipboard. \"Not on the list. Win or lose today’s monster, then come back.\""];
+function openLib(){if(!game(today).done&&!save.dev){$("lockt").textContent=GOOF[Math.floor(Math.random()*GOOF.length)];$("lock").showModal();return}renderLib();$("lib").showModal()}
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close()}));
+$("libb").onclick=openLib;
+// Sound: everything is synthesized in the browser (original, copyright-free)
+let AC=null,musicOn=false,mTimer=null,barN=0,sndOn=save.snd!==false;
+const ac=()=>AC||(AC=new(window.AudioContext||window.webkitAudioContext)());
+function tone(f,t0,d,type,v){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type||"triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v||.08,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+d+.05)}
+const CH=[[146.83,293.66,349.23,440],[196,392,493.88,587.33],[130.81,261.63,329.63,392],[146.83,293.66,349.23,440]],SC=[293.66,329.63,349.23,392,440,493.88,523.25,587.33];
+function musicBar(){const t=ac().currentTime+.05,c=CH[barN++%4];tone(c[0]/2,t,3.9,"sine",.05);[1,2,3,2,1,2,3,2].forEach((k,i)=>{tone(c[k],t+i*.5,.9,"triangle",.045);if(Math.random()<.45)tone(SC[Math.floor(Math.random()*8)],t+i*.5+.25,.6,"sine",.03)})}
+function sfx(f,D){const t=ac().currentTime;for(let i=0;i<Math.floor(D*.6/70);i++)tone(300+Math.random()*900,t+i*.07,.05,"square",.025);const e=t+D*.62/1000;if(f===20)[523,659,784,1047,1319].forEach((n,i)=>tone(n,e+i*.11,.5,"triangle",.09));else if(f===1)[247,220,196,165].forEach((n,i)=>tone(n,e+i*.25,.5,"sawtooth",.05));else tone(330+f*20,e,.3,"triangle",.07)}
+$("mus").onclick=()=>{musicOn=!musicOn;const B=$("bgm");if(musicOn){ac().resume();B.volume=.45;B.play().catch(()=>{})}else B.pause();$("mus").setAttribute("aria-pressed",musicOn)};
+const sndLabel=()=>{$("snd").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-'+(sndOn?"spk":"mute")+'"/></svg>';$("snd").setAttribute("aria-pressed",sndOn)};
+$("snd").onclick=()=>{sndOn=!sndOn;save.snd=sndOn;persist();sndLabel();if(sndOn){ac().resume();tone(660,ac().currentTime,.25,"triangle",.08)}};
+sndLabel();
+function burst(cols){for(let i=0;i<(cols?(cols.length<4?18:46):30);i++){const s=document.createElement("i"),a=Math.random()*6.28,d=120+Math.random()*180;s.className="sp";s.style.setProperty("--x",Math.cos(a)*d+"px");s.style.setProperty("--y",Math.sin(a)*d+"px");s.style.background=cols?cols[i%cols.length]:(i%2?"gold":"#fff3b0");document.body.appendChild(s);setTimeout(()=>s.remove(),1500)}}
+for(let i=0;i<16;i++){const e=document.createElement("span");e.className="ember";e.style.left=Math.random()*100+"%";e.style.animationDuration=8+Math.random()*10+"s";e.style.animationDelay=Math.random()*10+"s";document.body.appendChild(e)}
+const FLAV=["Roll for initiative…","The tavern keeper whispers: “there’s a monster in the cellar.”","Check your bestiary. Or don’t. Dice decide.","A dragon circles overhead. Pay it no mind.","Your DM looks suspiciously smug today.","Torches flicker. Something is breathing in the dark.","Somewhere, a Mimic is pretending to be a chest.","Tonight’s quest: name the beast before it names you."];
+$("flav").textContent=FLAV[Math.floor(Math.random()*FLAV.length)];
+if(!save.seen){save.seen=true;persist();setTimeout(()=>{try{openTut()}catch(e){}},300)}
+// Character: class, portrait, XP and levels
+const CLS=[["Barbarian","🪓"],["Bard","🎻"],["Cleric","✨"],["Druid","🌿"],["Fighter","⚔️"],["Monk","🥋"],["Paladin","🛡️"],["Ranger","🏹"],["Rogue","🗡️"],["Sorcerer","🔥"],["Warlock","👁️"],["Wizard","🧙"]],TIER=["Apprentice","Adept","Veteran","Master","Legendary"];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// XP: win = 100 + 20 per unused guess, +50 if you win before the first hint (5 guesses or fewer); a loss earns 25
+const xpOf=g=>{if(!g.done)return 0;const x=g.won?100+(MAX-g.g.length)*20+(g.g.length<=5?50:0):25;return g.live===false?Math.round(x/2):x};
+const totXP=()=>Math.max(save.dev?need(20):0,Object.values(save.games).reduce((a,g)=>a+xpOf(g),0));
+const need=L=>150*L*(L-1)/2;
+const lvlAt=x=>{let L=1;while(L<20&&need(L+1)<=x)L++;return L};
+const hero=()=>save.hero||(save.hero={name:"",cls:"Fighter",img:""});
+// Class crests: drawn emblems shown in the portrait when no picture is uploaded
+const CREST={
+ Barbarian:["#9a3b1f",'<path d="M15 40 33 12" stroke-width="3.2"/><path d="M28 8c7-3 14 2 13 10-5 1-10-1-14-5z" fill="currentColor" stroke="none"/><path d="M31 18c-3 4-8 5-12 4 1-5 5-8 9-8" fill="currentColor" stroke="none" opacity=".75"/>'],
+ Bard:["#7b2d6b",'<ellipse cx="18" cy="31" rx="9" ry="10" transform="rotate(-40 18 31)"/><circle cx="18.5" cy="30.5" r="2.6" fill="currentColor"/><path d="M24 25 37 11M34 9l5 5M13 36l10-10"/>'],
+ Cleric:["#b8892b",'<circle cx="24" cy="24" r="6.5" fill="currentColor" stroke="none"/><path d="M24 8v6M24 34v6M8 24h6M34 24h6M12.7 12.7l4.2 4.2M31.1 31.1l4.2 4.2M12.7 35.3l4.2-4.2M31.1 16.9l4.2-4.2"/>'],
+ Druid:["#3e7a3a",'<path d="M10 38c0-17 11-28 29-29 0 18-11 29-29 29z" fill="currentColor" stroke="none" opacity=".9"/><path d="M11 37c6-8 13-15 22-21M20 28l-1-7M26 22l6 1" stroke="var(--crest)"/>'],
+ Fighter:["#5b6573",'<path d="M11 37 33 13M37 37 15 13M30 9l9 0 0 9M18 9H9v9"/><path d="M14 30l4 4M34 30l-4 4"/>'],
+ Monk:["#a86a1c",'<circle cx="24" cy="24" r="14"/><path d="M24 10a7 7 0 0 1 0 14 7 7 0 0 0 0 14 14 14 0 0 1 0-28z" fill="currentColor" stroke="none"/><circle cx="24" cy="17" r="2" fill="var(--crest)" stroke="none"/><circle cx="24" cy="31" r="2" fill="currentColor" stroke="none"/>'],
+ Paladin:["#2f5d8a",'<path d="M24 7 38 12v11c0 9-6 15-14 18-8-3-14-9-14-18V12z"/><path d="M24 14v20M17 21h14" stroke-width="3.2"/>'],
+ Ranger:["#4d6b2f",'<path d="M14 8c13 6 13 26 0 32"/><path d="M14 8v32" stroke-width="1.6"/><path d="M10 24h28M33 20l5 4-5 4"/><path d="M10 21l-3 3 3 3"/>'],
+ Rogue:["#3b3f46",'<path d="M24 6l4 7v15h-8V13z" fill="currentColor" stroke="none"/><path d="M15 29h18M24 30v8"/><circle cx="24" cy="41" r="2.2" fill="currentColor"/>'],
+ Sorcerer:["#b23a1c",'<path d="M24 6c2 7 11 11 11 21a11 11 0 0 1-22 0c0-5 3-8 5-10 0 4 2 6 4 6-2-7 2-12 2-17z" fill="currentColor" stroke="none"/><path d="M24 40a5 5 0 0 1-5-5c0-3 3-5 5-8 2 3 5 5 5 8a5 5 0 0 1-5 5z" fill="var(--crest)" stroke="none"/>'],
+ Warlock:["#5a2d82",'<path d="M6 24c5-8 11-12 18-12s13 4 18 12c-5 8-11 12-18 12S11 32 6 24z"/><circle cx="24" cy="24" r="6" fill="currentColor"/><path d="M24 20v8" stroke="var(--crest)" stroke-width="2.4"/>'],
+ Wizard:["#2d4a8a",'<path d="M10 37h28M14 37 25 7l9 30" /><path d="M14 37 25 7c2 9 4 15 9 30z" fill="currentColor" stroke="none" opacity=".35"/><path d="M27 21l1.4 2.9 3.1.4-2.3 2.1.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.1 3.1-.4z" fill="currentColor" stroke="none"/>']};
+const crest=(c,sz)=>{const k=CREST[c]||CREST.Fighter;return `<svg class="crest" viewBox="0 0 48 48" style="--crest:${k[0]};width:${sz}px;height:${sz}px" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${k[1]}</g></svg>`};
+const okImg=s=>/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s||"");
+const avatar=(h,sz)=>`<div class="av" style="--fr:${frameCol()};width:${sz}px;height:${sz}px;background:${okImg(h.img)?"var(--card)":"radial-gradient(circle at 35% 30%,color-mix(in srgb,"+(CREST[h.cls]||CREST.Fighter)[0]+" 70%,#fff),"+(CREST[h.cls]||CREST.Fighter)[0]+" 75%)"}">${okImg(h.img)?`<img src="${h.img}" alt="">`:crest(h.cls,Math.round(sz*.62))}</div>`;
+let csTab="ov";
+function csShow(k){csTab=k;document.querySelectorAll("#csd .ctabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===k));document.querySelectorAll("#csd [data-p]").forEach(p=>p.hidden=p.dataset.p!==k)}
+document.querySelectorAll("#csd .ctabs button").forEach(b=>b.onclick=()=>csShow(b.dataset.t));
+function renderHero(){const h=hero(),x=totXP(),L=lvlAt(x),lo=need(L),hi=L>=20?lo:need(L+1),pct=L>=20?100:Math.round(100*(x-lo)/(hi-lo)),title=`Level ${L} ${TIER[Math.min(4,Math.floor((L-1)/4))]} ${h.cls}`,nm=esc(h.name||"Unnamed adventurer");
+ $("cssum").innerHTML=`${avatar(h,40)}<span class="sumt"><b>${nm}</b><small>${title}</small></span><span class="sumx"><span class="xpbar"><i style="width:${pct}%"></i></span><small>${x} XP</small></span><span class="chev" aria-hidden="true"></span>`;
+ $("hero").innerHTML=`<div class="hero">${avatar(h,96)}<div class="plate"><div class="fld big"><span>${nm}</span><label>Character name</label></div><div class="frow"><div class="fld"><span>${h.cls}</span><label>Class</label></div><div class="fld"><span>${L}</span><label>Level</label></div><div class="fld"><span>${TIER[Math.min(4,Math.floor((L-1)/4))]}</span><label>Rank</label></div></div>
+ <div class="xpw"><div class="xpbar big"><i style="width:${pct}%"></i></div><div class="legend">${x} XP${L<20?` · ${hi-x} XP to level ${L+1}`:" · max level"}</div></div></div></div>${save.dev?`<div class="note">Test mode is on: every monster discovered, level 20, everything unlocked. Your real progress is untouched. <button id="dx">Turn off</button></div>`:""}`;
+ $("hedit").innerHTML=`<div class="edit"><label class="fl">Character name<input id="hn" placeholder="Unnamed adventurer" maxlength="24" value="${esc(h.name)}"></label>
+ <div class="fl">Class<div class="clsg" role="radiogroup" aria-label="Class">${CLS.map(c=>`<button role="radio" aria-checked="${c[0]===h.cls}" data-c="${c[0]}" class="clb${c[0]===h.cls?" on":""}"><span class="cm" style="background:${CREST[c[0]][0]}">${crest(c[0],26)}</span><span>${c[0]}</span></button>`).join("")}</div></div>
+ <div class="fl">Portrait<div class="row2"><button id="hu" class="nb">Upload a picture</button>${h.img?'<button id="hx" class="nb">Use class crest</button>':""}<input type="file" id="hf" accept="image/*" hidden></div><small class="legend">Your picture stays on this device. Without one, your class crest is shown.</small></div>
+ <p class="legend">How XP works: a win earns 100 XP plus 20 for each unused guess, and 50 more if you solve it before the first hint. A loss still earns 25 XP. Past days from the archive earn half XP and don’t count toward streaks.</p></div>`;
+ if($("dx"))$("dx").onclick=()=>{save.dev=false;persist();render()};
+ $("hn").oninput=e=>{h.name=e.target.value;persist();clearTimeout(renderHero.t);renderHero.t=setTimeout(()=>{const a=document.activeElement===$("hn"),s=$("hn").selectionStart;renderHero();if(a){$("hn").focus();$("hn").setSelectionRange(s,s)}},500)};
+ document.querySelectorAll("#hedit .clb").forEach(b=>b.onclick=()=>{h.cls=b.dataset.c;persist();renderHero()});
+ $("hu").onclick=()=>$("hf").click();
+ if($("hx"))$("hx").onclick=()=>{h.img="";persist();renderHero()};
+ $("hf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=192;const m=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,192,192);h.img=c.toDataURL("image/jpeg",.85);persist();renderHero()};im.src=r.result};r.readAsDataURL(f)}}
+const xpLine=gm=>{const x=xpOf(gm),T=totXP(),a=lvlAt(T-x),b=lvlAt(T);return `<p style="font-weight:bold;color:var(--ac)">+${x} XP${b>a?" · ⬆ LEVEL UP! You reached level "+b+"!":""}</p>${Object.values(save.games).filter(g=>g.done&&g.t===gm.t).length===1?`<p style="font-weight:bold">📖 New bestiary entry: ${gm.t}!</p>`:""}${cosLine()}`};
+// Cosmetics: dice skins and portrait frames, unlocked by playing
+const cos=()=>save.cos||(save.cos={dice:"classic",frame:"plain",seen:["d:classic","f:plain"]});
+// [id, name, outline color, fill color, number color, unlock check, unlock hint]
+// Dice pictures: a rendered image of each 3D die (shop icons and the no-3D fallback)
+const DFR={};const DIMG={};const DICON={"bone": "dice/icon/bone.webp", "classic": "dice/icon/classic.webp", "cosmic": "dice/icon/cosmic.webp", "ember": "dice/icon/ember.webp", "emerald": "dice/icon/emerald.webp", "frost": "dice/icon/frost.webp", "gilded": "dice/icon/gilded.webp", "hydra": "dice/icon/hydra.webp", "mimic": "dice/icon/mimic.webp", "obsidian": "dice/icon/obsidian.webp", "ooze": "dice/icon/ooze.webp", "phylactery": "dice/icon/phylactery.webp", "platinum": "dice/icon/platinum.webp", "sapphire": "dice/icon/sapphire.webp", "scale": "dice/icon/scale.webp", "swift": "dice/icon/swift.webp"};
+// Roll needed to reach each frame (minimum roll, frame number); 20 on the mimic plays frames 2 then 3
+const STEPS={mimic:[[15,1],[20,3]],scale:[[10,1],[16,2],[20,3]],hydra:[[15,1],[20,2]],phylactery:[[15,1],[20,2]]},SEQ={mimic:[2,3]};
+let rollT=0;
+// Filmed dice: tumble on the first frames, then play forward to the frame the roll earns ([lowest roll, frame])
+// Mimic: closed under 15, half open 15-19, full open on 20. Dragon: glowing die under 10, dragon coils 10-15, breathes fire 16-19, wings and burst on 20
+const FILM={mimic:{tumble:11,from:12,ms:85,levels:[[0,11],[15,19],[20,29]]},scale:{tumble:12,from:12,ms:85,wide:1,levels:[[0,13],[10,17],[16,21],[20,29]]}};
+const filmEnd=(fm,f)=>{let e=fm.levels[0][1];for(const l of fm.levels)if(f>=l[0])e=l[1];return e};
+const PART={mimic:["#fbbf24","#a3e635","#c084fc","#fde68a"],scale:["#f97316","#fbbf24","#ef4444","#fde68a"],hydra:["#34d399","#a78bfa","#fbbf24","#6ee7b7"],phylactery:["#a3e635","#a855f7","#e9d5ff","#4ade80"]};
+const DICE=[["classic","Classic Crimson","#8b2e2e","#f6f3ec","#241f1a",p=>true,"Starter dice"],
+["bone","Bone","#6b5a3a","#efe6cf","#3b2f1a",p=>p.L>=3,"Reach level 3"],
+["emerald","Emerald","#0f7a4a","#bff0d4","#064b2b",p=>p.L>=5,"Reach level 5"],
+["sapphire","Sapphire","#1d4f9c","#c6dcff","#0b2a5c",p=>p.wins>=5,"Win 5 games"],
+["frost","Frostforged","#3b87b8","#e4f6ff","#17496b",p=>!!p.D["Frost Giant"],"Discover the Frost Giant"],
+["ember","Emberheart","#c2410c","#ffd9a8","#7c1d06",p=>!!p.D["Fire Giant"],"Discover the Fire Giant"],
+["scale","Ancient Red Dragon","#b45309","#fde68a","#ffc247",p=>!!p.D["Ancient Red Dragon"],"Discover the Ancient Red Dragon"],
+["phylactery","Phylactery","#7c3aed","#2a1250","#e9d5ff",p=>!!p.D["Lich"],"Discover the Lich"],
+["ooze","Gelatinous","#4d9a2a","#d9f99d","#1f4d0b",p=>!!p.D["Gelatinous Cube"],"Discover the Gelatinous Cube"],
+["mimic","Mimic Dice","#a16207","#2d2415","#ffc247",p=>!!p.D["Mimic"],"Discover the Mimic"],
+["hydra","Hydra Scale","#1f8a4c","#0b2a1c","#ffc247",p=>p.D["Hydra"]==="won","Slay the Hydra (animates at level 3)"],
+["obsidian","Obsidian","#9ca3af","#111827","#f87171",p=>p.L>=10,"Reach level 10"],
+["gilded","Gilded","#a16207","#facc15","#422006",p=>p.best>=7,"Win 7 days in a row"],
+["swift","Quicksilver","#475569","#e2e8f0","#0f172a",p=>p.fast>=3,"Win 3 games in 3 guesses or fewer"],
+["cosmic","Cosmic","#e879f9","#1e1b4b","#fde68a",p=>p.n>=50,"Discover 50 monsters"],
+["platinum","Platinum","#64748b","#f8fafc","#0f172a",p=>p.L>=20,"Reach level 20"]];
+// [id, name, color, unlock check, unlock hint]
+const FRAMES=[["plain","Plain","#8b2e2e",p=>true,"Starter frame"],["bronze","Bronze","#b45309",p=>p.L>=2,"Reach level 2"],["silver","Silver","#94a3b8",p=>p.L>=6,"Reach level 6"],["gold","Gold","#eab308",p=>p.L>=12,"Reach level 12"],["arcane","Arcane","#a855f7",p=>p.best>=3,"Win 3 days in a row"],["dragonbone","Dragonbone","#ef4444",p=>p.n>=25,"Discover 25 monsters"]];
+const frameCol=()=>(FRAMES.find(f=>f[0]===cos().frame)||FRAMES[0])[2];
+function prog(){const D=dex(),wins=[];let best=0,run=0,prev=-9;Object.keys(save.games).map(Number).sort((a,b)=>a-b).forEach(d=>{const g=save.games[d];if(!g.done)return;if(g.won)wins.push(g);if(g.live===false)return;if(g.won){run=(d===prev+1&&run>0)?run+1:1;best=Math.max(best,run)}else run=0;prev=d});return{L:lvlAt(totXP()),D,n:Object.keys(D).length,wins:save.dev?999:wins.length,best:save.dev?99:best,fast:save.dev?99:wins.filter(g=>g.g.length<=3).length}}
+function applyCos(){const d=DICE.find(x=>x[0]===cos().dice)||DICE[0],r=$("roll").querySelector(".dd"),lg=document.querySelector(".logo svg");r.style.color=d[2];r.style.setProperty("--dfill",d[3]);r.querySelector(".n").style.color=d[4];r.classList.toggle("cosmic",d[0]==="cosmic");{const ic=false,mi=r.querySelector(".dimg");r.classList.remove("art");r.classList.toggle("ic",ic);mi.hidden=!ic;r.querySelector("svg").style.display=ic?"none":"";if(ic)mi.src=DICON[d[0]]}lg.style.color=d[2];lg.style.setProperty("--dfill",d[3])}
+function renderCos(){const p=prog(),c=cos(),nd=DICE.filter(d=>d[5](p)).length,nf=FRAMES.filter(f=>f[3](p)).length;
+ $("cosm").innerHTML=`<p class="legend">${nd} of ${DICE.length} dice unlocked. Choose the die you roll with.</p><div class="cgrid">${DICE.map(d=>{const u=d[5](p),an=!!THEME[d[0]];return `<button class="cs${c.dice===d[0]?" on":""}${u?"":" lk"}" data-k="dice" data-id="${d[0]}"${u?"":" aria-disabled=\"true\""} aria-pressed="${c.dice===d[0]}">${an?'<em class="tagan">Animated</em>':""}${DICON[d[0]]?`<img src="${DICON[d[0]]}" alt="" loading="lazy">`:`<svg style="color:${d[2]};--dfill:${d[3]}"><use href="#d20"/></svg>`}<span>${d[1]}</span><small>${u?(c.dice===d[0]?"Equipped":"&nbsp;"):d[6]}</small></button>`}).join("")}</div>
+<div class="tr"><span class="legend">Test roll</span><button id="ctest" class="nb sm">Random</button><button id="t1" class="nb sm">Natural 1</button><button id="t20" class="nb sm">Natural 20</button><select id="tnum" aria-label="Number to roll">${Array.from({length:20},(_,i)=>`<option${i===14?" selected":""}>${i+1}</option>`).join("")}</select><button id="tgo" class="nb sm">Roll it</button></div>`;
+ $("cosf").innerHTML=`<p class="legend">${nf} of ${FRAMES.length} frames unlocked. The frame goes around your portrait.</p><div class="cgrid">${FRAMES.map(f=>{const u=f[3](p);return `<button class="cs${c.frame===f[0]?" on":""}${u?"":" lk"}" data-k="frame" data-id="${f[0]}"${u?"":" aria-disabled=\"true\""} aria-pressed="${c.frame===f[0]}"><span class="fsw" style="--fr:${f[2]}"></span><span>${f[1]}</span><small>${u?(c.frame===f[0]?"Equipped":"&nbsp;"):f[4]}</small></button>`}).join("")}</div>`;
+ document.querySelectorAll("#cosm .cs:not(.lk),#cosf .cs:not(.lk)").forEach(b=>b.onclick=()=>{cos()[b.dataset.k]=b.dataset.id;persist();applyCos();renderCos();renderHero()});
+ $("ctest").onclick=()=>roll(1+Math.floor(Math.random()*20));$("t1").onclick=()=>roll(1);$("t20").onclick=()=>roll(20);$("tgo").onclick=()=>roll(+$("tnum").value)}
+function cosLine(){const p=prog(),c=cos(),got=[];DICE.forEach(d=>{if(d[5](p)&&!c.seen.includes("d:"+d[0])){c.seen.push("d:"+d[0]);got.push("🎲 "+d[1]+" dice")}});FRAMES.forEach(f=>{if(f[3](p)&&!c.seen.includes("f:"+f[0])){c.seen.push("f:"+f[0]);got.push("🖼 "+f[1]+" frame")}});if(!got.length)return"";persist();return `<p style="font-weight:bold">🎁 Unlocked: ${got.slice(0,4).join(", ")}${got.length>4?` and ${got.length-4} more`:""}</p>`}
+applyCos();
+// ---- 3D dice ----
+// Every skin rolls a real 3D d20 that lands on the rolled number. Animated dice (Mimic, Ancient Red Dragon,
+// Hydra, Phylactery) then play their own effects, scaled to the roll: higher rolls get bigger effects.
+const MODE3={plain:{W:300,H:300,css:()=>Math.min(260,innerWidth*.62),die:()=>[150,150,184]}};
+function setup3(id){const r=$("roll"),dd=r.querySelector(".dd"),n=r.querySelector(".n"),mi=r.querySelector(".dimg"),M3=MODE3.plain;
+ dd.classList.remove("art","film","wide","cosmic","bd","film-on","ic");dd.classList.add("d3");mi.hidden=true;
+ const cw=Math.round(M3.css()),ch=cw;dd.style.width=cw+"px";dd.style.height=ch+"px";D3.attach(dd);D3.size(M3.W,M3.H,cw,ch);
+ n.style.color="#ffd58a";n.textContent="";return{r,dd,n,M3}}
+function end3(){const dd=$("roll").querySelector(".dd");dd.classList.remove("d3");dd.style.width=dd.style.height="";D3.stop();applyCos()}
+// Particle effects drawn on a canvas behind the die
+const FXC=(()=>{let cv,x,P=[],E=[],raf=0,W=0,H=0,cx=0,cy=0,R=70,flash=null;
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ function init(){if(cv)return;cv=document.createElement("canvas");cv.id="fxc";cv.setAttribute("aria-hidden","true");$("roll").prepend(cv);x=cv.getContext("2d")}
+ function fit(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
+  const b=$("roll").querySelector(".dd").getBoundingClientRect();cx=b.left+b.width/2;cy=b.top+b.height/2;R=b.width*.3}
+ function add(p){P.push(Object.assign({x:cx,y:cy,vx:0,vy:0,g:0,dr:1,t:0,life:1,s:4,a:1,k:"glow",c:"#fff",rot:0,vr:0},p))}
+ const emit=(ms,every,fn)=>E.push({t0:performance.now(),ms,every,fn,last:0});
+ function draw(now){raf=0;x.clearRect(0,0,W,H);const dt=1/60;
+  for(const e of E){const el=now-e.t0;if(el>e.ms){e.done=1;continue}if(el-e.last>=e.every){e.last=el;e.fn(el/e.ms)}}E=E.filter(e=>!e.done);
+  if(flash){const k=(now-flash.t0)/flash.ms;if(k>=1)flash=null;else{x.fillStyle=flash.c;x.globalAlpha=flash.a*(1-k);x.fillRect(0,0,W,H);x.globalAlpha=1}}
+  for(const p of P){p.t+=dt;const k=p.t/p.life;if(k>=1){p.dead=1;continue}
+   p.vy+=p.g*dt;p.vx*=p.dr;p.vy*=p.dr;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+   if(p.orb){p.ang+=p.orb*dt;p.rad+=p.grow*dt;p.x=cx+Math.cos(p.ang)*p.rad;p.y=cy+Math.sin(p.ang)*p.rad*.55-p.t*p.rise}
+   const fade=p.fin?Math.min(1,k/p.fin)*(1-k):1-k;x.globalAlpha=Math.max(0,p.a*fade);
+   if(p.k==="glow"){x.globalCompositeOperation="lighter";const s=p.s*(p.sg?1+k*p.sg:1),g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,s);g.addColorStop(0,p.c);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(p.x-s,p.y-s,s*2,s*2);x.globalCompositeOperation="source-over"}
+   else if(p.k==="smoke"){const s=p.s*(1+k*1.6),g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,s);g.addColorStop(0,p.c);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(p.x-s,p.y-s,s*2,s*2)}
+   else if(p.k==="spark"){x.globalCompositeOperation="lighter";x.strokeStyle=p.c;x.lineWidth=p.s;x.lineCap="round";x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.vx*.05,p.y-p.vy*.05);x.stroke();x.globalCompositeOperation="source-over"}
+   else if(p.k==="ring"){x.strokeStyle=p.c;x.lineWidth=p.s*(1-k)+.5;x.beginPath();x.ellipse(p.x,p.y,R+p.reach*k,(R+p.reach*k)*(p.flat||1),0,0,7);x.stroke()}
+   else if(p.k==="coin"){x.save();x.translate(p.x,p.y);x.scale(Math.cos(p.rot)||.05,1);const g=x.createLinearGradient(-p.s,-p.s,p.s,p.s);g.addColorStop(0,"#fff3b0");g.addColorStop(.5,"#f5b82e");g.addColorStop(1,"#a8650c");x.fillStyle=g;x.beginPath();x.arc(0,0,p.s,0,7);x.fill();x.strokeStyle="#7a4a05";x.lineWidth=1.2;x.stroke();x.restore()}
+   else if(p.k==="drop"){x.fillStyle=p.c;x.beginPath();x.ellipse(p.x,p.y,p.s*.7,p.s,Math.atan2(p.vy,p.vx)-Math.PI/2,0,7);x.fill()}
+   else if(p.k==="rays"){x.globalCompositeOperation="lighter";x.save();x.translate(p.x,p.y);x.rotate(p.rot);for(let i=0;i<p.n;i++){x.rotate(Math.PI*2/p.n);const g=x.createLinearGradient(0,0,0,-p.s);g.addColorStop(0,p.c);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.beginPath();x.moveTo(-p.w,0);x.lineTo(0,-p.s);x.lineTo(p.w,0);x.fill()}x.restore();x.globalCompositeOperation="source-over"}
+   else if(p.k==="rune"){x.save();x.translate(p.x,p.y);x.scale(1,.42);x.rotate(p.rot);x.strokeStyle=p.c;x.lineWidth=2.5;x.shadowColor=p.c;x.shadowBlur=12;const rr=p.s*(.7+.3*Math.min(1,k*4));x.beginPath();x.arc(0,0,rr,0,7);x.stroke();x.beginPath();x.arc(0,0,rr*.82,0,7);x.stroke();x.font="bold 20px Georgia";x.fillStyle=p.c;x.textAlign="center";x.textBaseline="middle";const G="ᚠᚱᛟᛞᛉᚦᛇᛗᛒᚹᛜᚾ";for(let i=0;i<12;i++){const an=i/12*Math.PI*2;x.save();x.rotate(an);x.translate(0,-rr*.91);x.fillText(G[i],0,0);x.restore()}x.restore()}
+  }
+  x.globalAlpha=1;P=P.filter(p=>!p.dead);
+  if(P.length||E.length||flash)raf=requestAnimationFrame(draw);else x.clearRect(0,0,W,H)}
+ const go=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+ const T={
+  sparks(n,cols,sp){for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(180,420)*(sp||1);add({k:"spark",x:cx+Math.cos(a)*R*.6,y:cy+Math.sin(a)*R*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:300,dr:.97,s:rnd(1.5,3),life:rnd(.5,1),c:cols[i%cols.length]})}},
+  ring(c,reach,s,flat){add({k:"ring",c,reach,s:s||5,life:.7,flat})},
+  glow(c,s,life,sg){add({k:"glow",c,s,life:life||.8,sg:sg||.4,fin:.15})},
+  rays(c,n,s,life){add({k:"rays",c,n:n||14,s,w:s*.06,life:life||1.4,vr:.5,fin:.2})},
+  flash(c,a,ms){flash={c,a,ms,t0:performance.now()}},
+  embers(n,cols){for(let i=0;i<n;i++)add({k:"glow",x:cx+rnd(-R*1.3,R*1.3),y:cy+rnd(-R*.2,R*1.1),vx:rnd(-30,30),vy:rnd(-160,-60),s:rnd(3,7),life:rnd(.9,1.8),c:cols[i%cols.length],sg:-.5})},
+  smoke(n,c){for(let i=0;i<n;i++)add({k:"smoke",x:cx+rnd(-R,R),y:cy+R*rnd(.3,1),vx:rnd(-25,25),vy:rnd(-70,-25),s:rnd(26,46),life:rnd(1.2,2),c,a:.55,fin:.25})},
+  flames(ms,power){emit(ms,16,k=>{const n=Math.round(3*power);for(let i=0;i<n;i++){const sx=rnd(-1,1);add({k:"glow",x:cx+sx*R*1.15,y:cy+R*.75,vx:-sx*30+rnd(-20,20),vy:rnd(-260,-140)*power,s:rnd(14,26)*power,life:rnd(.45,.8),c:Math.random()<.5?"rgba(255,120,20,.9)":"rgba(255,200,60,.85)",sg:-.6})}})},
+  breath(ms){emit(ms,16,()=>{for(let i=0;i<6;i++){const a=rnd(-2.2,-.95);add({k:"glow",x:cx,y:cy-R*.2,vx:Math.cos(a)*rnd(380,620),vy:Math.sin(a)*rnd(380,620),dr:.97,s:rnd(18,34),life:rnd(.5,.9),c:["rgba(255,90,20,.9)","rgba(255,170,40,.9)","rgba(255,240,170,.8)"][i%3],sg:1.2})}})},
+  coins(n,up){for(let i=0;i<n;i++)add({k:"coin",x:cx+rnd(-R*.5,R*.5),y:cy-R*.1,vx:rnd(-260,260),vy:rnd(-520,-260)*(up||1),g:900,dr:.995,s:rnd(5,8),life:rnd(1.2,1.8),rot:rnd(0,6),vr:rnd(8,16),fin:.05})},
+  venom(n,sp){for(let i=0;i<n;i++){const a=rnd(-3.0,-.15);const v=rnd(160,360)*(sp||1);add({k:"drop",x:cx+Math.cos(a)*R*.7,y:cy+Math.sin(a)*R*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:700,s:rnd(3,6),life:rnd(.8,1.3),c:Math.random()<.6?"#5ee37e":"#c7f27a"})}},
+  mist(n,c){for(let i=0;i<n;i++)add({k:"glow",x:cx+rnd(-R*1.4,R*1.4),y:cy+rnd(-R*.6,R*1.1),vx:rnd(-20,20),vy:rnd(-40,-10),s:rnd(30,55),life:rnd(1.1,1.8),c,a:.5,fin:.3,sg:.6})},
+  wisps(n,c,spd){for(let i=0;i<n;i++){const ang=i/n*6.28;for(let j=0;j<6;j++)add({k:"glow",orb:(spd||3.2),ang:ang-j*.09,rad:R*1.05,grow:R*.5,rise:30,s:12-j*1.4,life:1.6,c,fin:.15,sg:0})}},
+  rune(c,life){add({k:"rune",s:R*2.1,c,life:life||2.2,vr:.9,y:cy+R*.95,fin:.12})}
+ };
+ return{start(){init();fit();go()},T,go,stop(){P=[];E=[];flash=null}}})();
+const THEME={
+ scale:(f,crit)=>{const T=FXC.T;if(crit){T.flash("rgba(255,110,20,1)",.35,900);T.breath(900);T.flames(1300,1.4);T.embers(70,["rgba(255,150,40,.9)","rgba(255,220,120,.9)"]);T.ring("rgba(255,140,40,.9)",260,8);T.rays("rgba(255,150,50,.55)",16,360);return 900}
+  if(f>=16){T.flames(1100,1.3);T.embers(40,["rgba(255,140,30,.9)","rgba(255,210,110,.9)"]);T.ring("rgba(255,120,30,.8)",170,5);return 500}
+  if(f>=10){T.smoke(12,"rgba(60,40,30,.55)");T.embers(26,["rgba(255,130,30,.9)"]);return 200}return 0},
+ mimic:(f,crit)=>{const T=FXC.T;if(crit){D3.fx("chomp",1.4,1300);T.coins(70,1.15);T.sparks(30,["#fff3b0","#fbbf24"]);T.rays("rgba(255,200,80,.55)",18,340);T.ring("rgba(255,190,70,.9)",230,7);return 700}
+  if(f>=15){D3.fx("chomp",1,950);T.coins(22);return 400}return 0},
+ hydra:(f,crit)=>{const T=FXC.T;if(crit){T.mist(16,"rgba(60,220,120,.45)");T.venom(70,1.3);T.ring("rgba(90,230,130,.9)",240,7);T.ring("rgba(200,240,120,.7)",160,4,.45);T.rays("rgba(90,230,130,.45)",12,320);return 700}
+  if(f>=15){T.mist(12,"rgba(60,220,110,.5)");T.venom(38,1.1);return 400}return 0},
+ phylactery:(f,crit)=>{const T=FXC.T;if(crit){T.rune("rgba(190,140,255,.95)",2.4);T.wisps(8,"rgba(170,255,120,.85)",3.6);T.wisps(5,"rgba(200,150,255,.85)",-2.8);T.flash("rgba(120,60,200,1)",.25,800);T.rays("rgba(170,120,255,.5)",14,330);return 800}
+  if(f>=15){T.wisps(5,"rgba(170,255,120,.85)");T.mist(6,"rgba(140,80,220,.35)");return 450}return 0}};
+const EXMS={scale:f=>f===20?900:f>=16?500:f>=10?200:0,mimic:f=>f===20?700:f>=15?400:0,hydra:f=>f===20?700:f>=15?400:0,phylactery:f=>f===20?800:f>=15?450:0};
+const ANIM3=id=>!!THEME[id]&&(id!=="hydra"||prog().L>=3);
+function roll3(f){
+ const crit=f===20,id=cos().dice,anim=ANIM3(id),T=crit?1700:1200,H=crit?1500:800,d=DICE.find(x=>x[0]===id)||DICE[0];
+ clearTimeout(rollT);(roll.timers||[]).forEach(clearTimeout);roll.timers=[];const later=(fn,ms)=>roll.timers.push(setTimeout(fn,ms));
+ const {r,dd,n,M3}=setup3(id);FXC.stop();
+ r.classList.remove("out","go","crit","fail","mid","intro");r.querySelector(".lbl").textContent="";r.hidden=false;void r.offsetWidth;r.classList.add("go");
+ const d0=M3.die();D3.roll(f,T,d0[0],d0[1],d0[2],id);FXC.start();
+ let extra=0;
+ later(()=>{n.textContent=f;r.classList.add("mid");FXC.start();const X=FXC.T;
+  if(anim)extra=THEME[id](f,crit)||0;
+  if(crit){D3.fx("flash",1.8,900);D3.fx("spin",1,1100);D3.fx("hop",1,700);if(!anim){X.rays("rgba(255,215,90,.55)",16,330);X.ring("rgba(255,210,90,.95)",230,7);X.sparks(40,["#fff3b0","#fbbf24",d[2]])}}
+  else if(f>=14){D3.fx("pulse",1,800);D3.fx("hop",.5,450);if(!anim){X.sparks(22,["#fff3b0",d[2]],.8);X.ring(d[2],140,4)}}
+  if(f===1){D3.dim();D3.fx("shake",1,600);X.smoke(14,"rgba(40,40,40,.6)")}
+  r.querySelector(".lbl").textContent=crit?"NAT 20!":f===1?"Natural 1… ouch":"";
+  if(crit){r.classList.add("crit");burst(PART[id]||null)}
+  if(f===1){r.classList.add("fail");const m=document.querySelector("main");m.classList.add("shake");setTimeout(()=>m.classList.remove("shake"),600)}
+  clearTimeout(rollT);rollT=setTimeout(()=>{r.classList.add("out");rollT=setTimeout(()=>{r.hidden=true;r.classList.remove("out","crit","fail","mid","go");FXC.stop();end3()},700)},extra+H);
+ },T);
+ if(sndOn)sfx(f,T*1.45);
+ return T+(anim?EXMS[id](f):0)+H+700}
+function intro3(){const id=cos().dice,{r,M3}=setup3(id);
+ clearTimeout(rollT);r.classList.remove("out","go","crit","fail","mid");r.classList.add("intro");r.hidden=false;
+ const d=M3.die();D3.idle(20,d[0],d[1],d[2],id);
+ rollT=setTimeout(()=>{r.classList.add("out");rollT=setTimeout(()=>{r.hidden=true;r.classList.remove("out","intro");end3()},800)},2200)}
+// load the 3D engine after the page is up (the downloadable copy has it built in)
+function loadD3(cb){if(window.D3)return cb();const a=document.createElement("script");a.src="lib/three.min.js";a.onerror=cb;a.onload=()=>{const b=document.createElement("script");b.src="lib/d3dice.js";b.onload=cb;b.onerror=cb;document.head.appendChild(b)};document.head.appendChild(a)}
+// Opening: show the equipped die for a few seconds, then fade it away (a roll takes over if one starts)
+function introDie(){if(document.body.classList.contains("rm"))return;if(window.D3&&D3.ok)return intro3();const r=$("roll"),dd=r.querySelector(".dd"),mi=r.querySelector(".dimg"),id=cos().dice,fr=DFR[id],fm=FILM[id];
+ clearTimeout(rollT);dd.classList.toggle("film",!!(fr&&fm));dd.classList.toggle("wide",!!(fm&&fm.wide));if(fr)mi.src=fr[fm?fm.levels[0][1]:0];
+ r.classList.remove("out","go","crit","fail","mid");r.classList.add("intro");r.hidden=false;
+ rollT=setTimeout(()=>{r.classList.add("out");rollT=setTimeout(()=>{r.hidden=true;r.classList.remove("out","intro")},800)},3000)}
+$("roll").addEventListener("click",()=>{const r=$("roll");if(r.hidden)return;clearTimeout(rollT);(roll.timers||[]).forEach(clearTimeout);roll.timers=[];r.hidden=true;r.classList.remove("out","crit","fail","mid","go","intro");try{FXC.stop()}catch(e){}if(window.D3&&D3.ok)end3();if(skipRev){const f=skipRev;skipRev=null;f()}});
+let introGo=false;const firstVisit=!played(save)&&!save.games[today];const startIntro=()=>{if(introGo)return;introGo=true;if($("tut").open)return;introDie()};loadD3(startIntro);setTimeout(startIntro,2500);
+// Submissions (creature / music / artwork)
+const SUBMIT_EMAIL="";// put your email here to give visitors an "email it" option when direct sending isn't available
+$("subb").onclick=()=>$("soon").showModal();
+let subK="creature";
+function subTab(k){subK=k;document.querySelectorAll("#sub .tabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));["creature","music","art"].forEach(x=>$("s-"+x).hidden=x!==k);$("sres").textContent=""}
+document.querySelectorAll("#sub .tabs button").forEach(b=>b.onclick=()=>subTab(b.dataset.k));
+function subFallback(d,file){const R=$("sres"),t=JSON.stringify(d,null,2);R.innerHTML=`Direct sending isn’t available for you right now. Copy your submission and send it to the site owner${SUBMIT_EMAIL?` (<a href="mailto:${SUBMIT_EMAIL}?subject=Monsterdle%20submission&body=${encodeURIComponent(t)}">email it</a>)`:""}${file?", and attach your file":""}.<br><textarea readonly rows="6" id="scopy"></textarea><br><button onclick="navigator.clipboard.writeText($('scopy').value)">Copy</button>`;$("scopy").value=t}
+async function sendSub(){const R=$("sres"),v=i=>$(i).value.trim(),k=subK,d={kind:k,submittedAt:new Date().toISOString()};let file=null;
+ if(k==="creature"){if(!v("cn")){R.textContent="Please enter the creature’s name.";return}
+  if(!$("cr-ok").checked){R.textContent="Please confirm the creature is not copyrighted or licensed.";return}
+  d.name=v("cn");d.noCopyrightConfirmed=true}
+ else{const p=k==="music"?"m":"a";
+  if(!v(p+"t")||!v(p+"c")||!v(p+"e")){R.textContent="Please fill in every field.";return}
+  file=$(p+"f").files[0];if(!file){R.textContent="Please choose a file.";return}
+  if(file.size>20*1048576){R.textContent="That file is too large (20 MB max).";return}
+  if(!$(p+"ok").checked){R.textContent="Please tick the agreement box to continue.";return}
+  Object.assign(d,k==="music"?{title:v("mt")}:{monster:v("at")},{credit:v(p+"c"),contact:v(p+"e"),fileName:file.name,rightsGranted:true})}
+ R.textContent="Sending…";
+ try{const use=n=>Promise.race([window.claude?claude.use(n):Promise.resolve(null),new Promise(r=>setTimeout(()=>r(null),4000))]);const db=await use("db"),us=await use("user");if(!db||!us)throw 0;const uid=await us.id();if(!uid)throw 0;
+  if(file){const as=await claude.use("assets");if(!as)throw 0;d.assetId=(await as.upload(file)).id}
+  await db.collection("submissions/"+uid+"/items").add(d);R.textContent="Thank you! Your submission was sent for review. 🎲"}
+ catch(e){subFallback(d,file)}}
+$("ssend").onclick=sendSub;
+// Settings: reduce motion, larger text, backup and reset
+const setd=()=>save.set||(save.set={rm:matchMedia("(prefers-reduced-motion: reduce)").matches,lt:false});
+function applySet(){const s=setd();document.body.classList.toggle("rm",!!s.rm);document.body.classList.toggle("lt",!!s.lt);$("s-rm").checked=!!s.rm;$("s-lt").checked=!!s.lt;$("s-hard").checked=!!s.hard;$("s-cb").checked=!!save.cb;const th=s.th||"";if(th)document.documentElement.setAttribute("data-theme",th);else document.documentElement.removeAttribute("data-theme");$("s-th").value=th}
+$("setb").onclick=()=>{applySet();$("set").showModal()};
+$("s-rm").onchange=e=>{setd().rm=e.target.checked;persist();applySet()};
+$("s-lt").onchange=e=>{setd().lt=e.target.checked;persist();applySet()};
+$("s-cb").onchange=e=>{save.cb=e.target.checked;persist();render()};
+$("s-th").onchange=e=>{setd().th=e.target.value;persist();applySet()};
+$("s-hard").onchange=e=>{setd().hard=e.target.checked;persist();render()};
+$("s-copy").onclick=async()=>{const t=JSON.stringify(save);$("s-code").value=t;try{await navigator.clipboard.writeText(t);$("s-msg").textContent="Save code copied."}catch(e){$("s-code").select();$("s-msg").textContent="Copy the code shown above."}};
+$("s-load").onclick=()=>{try{const o=JSON.parse($("s-code").value);if(!o||typeof o.games!=="object")throw 0;if(o.hero&&!/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(o.hero.img||""))o.hero.img="";delete o.dev;Object.keys(save).forEach(k=>delete save[k]);Object.assign(save,o);persist();applySet();sndLabel();render();$("s-msg").textContent="Progress loaded."}catch(e){$("s-msg").textContent="That doesn’t look like a valid save code."}};
+const loadObj=o=>{if(!o||typeof o.games!=="object")throw 0;if(o.hero&&!/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(o.hero.img||""))o.hero.img="";delete o.dev;Object.keys(save).forEach(k=>delete save[k]);Object.assign(save,o);persist();applySet();sndLabel();applyCos();render()};
+const inClaude=!!(window.claude&&window.claude.use);let dlNS=null;if(inClaude)window.claude.use("downloads").then(n=>{dlNS=n}).catch(()=>{});
+$("s-dl").onclick=async()=>{const d=new Date(),fn="monsterdle-backup-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json";
+ if(inClaude){if(!dlNS){$("s-msg").textContent="Downloads aren’t available here. Use Copy save code instead.";return}try{await dlNS.save({filename:fn,data:JSON.stringify(save)});$("s-msg").textContent="Backup file saved. Keep it somewhere safe."}catch(e){$("s-msg").textContent=e&&e.code==="declined"?"Download cancelled.":"Downloads aren’t available here. Use Copy save code instead."}return}
+ // On the website: use the browser's own "Save as" window where it has one; otherwise copy the save code
+ if(window.showSaveFilePicker){try{const h=await window.showSaveFilePicker({suggestedName:fn,types:[{description:"Monsterdle backup",accept:{"application/json":[".json"]}}]});const w=await h.createWritable();await w.write(JSON.stringify(save));await w.close();$("s-msg").textContent="Backup file saved. Keep it somewhere safe."}catch(e){if(e&&e.name!=="AbortError")$("s-msg").textContent="Couldn’t save the file. Use Copy save code instead."}return}
+ $("s-copy").click()};
+$("s-ul").onclick=()=>$("s-file").click();
+$("s-file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(s=>{try{loadObj(JSON.parse(s));$("s-msg").textContent="Progress restored from your backup file."}catch(x){$("s-msg").textContent="That file isn’t a Monsterdle backup."}});e.target.value=""};
+let rsc=0;$("s-reset").onclick=()=>{if(!rsc){rsc=1;$("s-reset").textContent="Click again to erase everything";setTimeout(()=>{rsc=0;$("s-reset").textContent="Reset all progress"},4000);return}Object.keys(save).forEach(k=>delete save[k]);save.games={};save.cb=false;persist();rsc=0;$("s-reset").textContent="Reset all progress";applySet();sndLabel();render();$("s-msg").textContent="Progress reset."};
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.querySelector("dialog[open]")){e.preventDefault();$("in").focus()}});
+applySet();
+// First-time tutorial
+const TUT=[["1 · Guess the monster","<p>Type any monster’s name and pick it from the list. You have <b>10 guesses</b> to find the secret monster of the day.</p><p>Each guess is compared with the secret monster, one stat at a time.</p>"],
+["2 · Read the colors","<div class=\"grid\" style=\"min-width:0;grid-template-columns:repeat(3,1fr);margin:6px 0\"><div class=\"c green\">Exact</div><div class=\"c yellow\">Close ↑</div><div class=\"c gray\">Far ↓</div></div><p><b>Green</b> is an exact match, <b>yellow</b> is close, and <b>gray</b> is far away. An arrow ↑ or ↓ tells you whether the secret monster’s number is higher or lower. (Color Blind Mode in Settings adds ★ ▲ ● shapes.)</p>"],
+["3 · Hints","<p>After <b>5 guesses</b> you get a hint about the monster. After <b>8 guesses</b> you can reveal its type, size or challenge rating.</p>"],
+["4 · Roll, level up, collect","<p><button type=\"button\" onclick=\"$('tut').close();fillZones();$('dlg').showModal()\">Read the full rules</button></p><p>Every guess rolls a d20. The closer you are, the higher it rolls, and a <b>natural 20</b> means you found it.</p><p>Win fast to earn XP, level up your character, unlock dice and frames, and fill your bestiary. A new monster arrives every day at 4 PM Eastern.</p>"]];
+let tutI=0;
+function tutShow(){$("tut-h").textContent=TUT[tutI][0];$("tut-b").innerHTML=TUT[tutI][1];$("tut-p").disabled=tutI===0;$("tut-n").textContent=tutI===TUT.length-1?"Let’s play!":"Next ▶";$("tut-d").textContent=TUT.map((_,i)=>i===tutI?"●":"○").join(" ")}
+function openTut(){tutI=0;tutShow();$("tut").showModal()}
+$("tut-p").onclick=()=>{tutI=Math.max(0,tutI-1);tutShow()};
+$("tut-n").onclick=()=>{if(tutI>=TUT.length-1){$("tut").close();return}tutI++;tutShow()};
+// Share card (never shows the monster)
+// On your own domain the share link points to that domain; inside Claude it points to the artifact page
+const SITE_URL=/(^|\.)(claude\.ai|claudeusercontent\.com|claude\.site)$/.test(location.hostname)||location.protocol==="file:"?"https://claude.ai/artifact/CHnKFtRrRjHj4KT8i8fpme":location.origin+location.pathname.replace(/index\.html$/,"");
+let shareBlob=null;
+function shareText(){const gm=game(day),h=hero(),P=prog();return "Monsterdle Day "+(day-LAUNCH+1)+"\n"+(gm.won?"🏆 Solved in "+gm.g.length+"/"+MAX:"📖 Not this time ("+gm.g.length+"/"+MAX+")")+"\n⚔️ Level "+P.L+" "+h.cls+(P.best>1?" · 🔥 "+P.best+"-day streak":"")+"\n"+SITE_URL}
+function openShare(){const gm=game(day);if(!gm.done)return;
+ const c=document.createElement("canvas");c.width=900;c.height=480;const x=c.getContext("2d"),h=hero(),P=prog(),ci=CLS.find(k=>k[0]===h.cls)||CLS[4];
+ const finish=im=>{
+  const g=x.createLinearGradient(0,0,900,480);g.addColorStop(0,"#2a1f18");g.addColorStop(1,"#4a1f1f");x.fillStyle=g;x.fillRect(0,0,900,480);
+  x.strokeStyle="#d9a521";x.lineWidth=6;x.strokeRect(14,14,872,452);
+  x.textAlign="left";x.fillStyle="#f6e6c8";x.font="bold 56px Georgia";x.fillText("MONSTERDLE",50,105);
+  x.fillStyle="#d9a521";x.font="28px Georgia";x.fillText("Day "+(day-LAUNCH+1),52,150);
+  x.fillStyle="#f6e6c8";x.font="bold 40px Georgia";x.fillText(gm.won?"Monster slain!":"It got away…",52,235);
+  x.font="28px Georgia";x.fillText(gm.g.length+" of "+MAX+" guesses",52,280);
+  for(let i=0;i<MAX;i++){x.beginPath();x.arc(66+i*34,318,11,0,7);x.fillStyle=i<gm.g.length?"#d9a521":"rgba(246,230,200,.25)";x.fill()}
+  x.fillStyle="#f6e6c8";x.font="26px Georgia";x.fillText("Level "+P.L+" "+h.cls+(h.name?" · "+h.name:""),52,380);
+  if(P.best>1)x.fillText("🔥 "+P.best+"-day streak",52,420);
+  x.save();x.beginPath();x.arc(740,200,100,0,7);x.closePath();x.fillStyle="#1d1511";x.fill();x.clip();
+  if(im)x.drawImage(im,640,100,200,200);else{x.font="110px serif";x.textAlign="center";x.fillStyle="#f6e6c8";x.fillText(ci[1],740,238)}
+  x.restore();x.strokeStyle="#d9a521";x.lineWidth=5;x.beginPath();x.arc(740,200,100,0,7);x.stroke();
+  x.textAlign="center";x.fillStyle="#d9a521";x.font="22px Georgia";x.fillText("Can you beat it?",740,350);
+  $("shi").src=c.toDataURL("image/png");c.toBlob(b=>{shareBlob=b});$("shm").textContent="The card never shows the monster, so you can post it without spoilers.";$("shr").showModal()};
+ if(h.img){const im=new Image();im.onload=()=>finish(im);im.onerror=()=>finish(null);im.src=h.img}else finish(null)}
+$("shs").onclick=async()=>{const t=shareText();try{if(shareBlob&&navigator.canShare){const f=new File([shareBlob],"monsterdle.png",{type:"image/png"});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});return}}if(navigator.share){await navigator.share({text:t});return}await navigator.clipboard.writeText(t);$("shm").textContent="Result text copied."}catch(e){$("shm").textContent="Sharing isn’t available here. Press and hold the card to save it, or use Copy text."}};
+$("shc").onclick=async()=>{try{await navigator.clipboard.writeText(shareText());$("shm").textContent="Result text copied."}catch(e){$("shm").textContent="Couldn’t copy automatically. Press and hold the card to save it."}};
+// Phone art strip (never shows the monster you are still guessing)
+const spoil=n=>(!game(today).done&&n===target(today).n)||(!game(day).done&&n===target(day).n);
+function scrubSide(){document.querySelectorAll(".side .slot").forEach(s=>{if(s.dataset.n&&spoil(s.dataset.n)){s.classList.remove("on");s.dataset.n=""}})}
+function scrubStrip(){scrubSide();document.querySelectorAll("#strip img").forEach(i=>{if(i.dataset.n&&spoil(i.dataset.n)){i.classList.remove("on");i.dataset.n=""}})}
+function stripArt(){const el=$("strip"),im=[0,1,2].map(()=>{const i=document.createElement("img");i.alt="";el.appendChild(i);return i});
+ const pick=()=>{const used=new Set(im.map(i=>i.dataset.n));const pool=Object.keys(IMG).filter(n=>!used.has(n)&&!spoil(n));return pool.length?pool[Math.floor(Math.random()*pool.length)]:null};
+ const swap=i=>{const n=pick();i.classList.remove("on");setTimeout(()=>{if(n){i.dataset.n=n;i.src=TH[n];i.classList.add("on")}},900)};
+ im.forEach((i,k)=>setTimeout(()=>{swap(i);setInterval(()=>swap(i),9000+k*1500)},k*700))}
+stripArt();
+// Desktop side columns: rotating portraits from the monster library (never the monster you are still guessing)
+function sideArt(){const mq=matchMedia("(min-width:820px)");if(!mq.matches){mq.addEventListener("change",function go(){if(mq.matches){mq.removeEventListener("change",go);sideArt()}});return}const slots=[...document.querySelectorAll(".side .slot")];
+ const pick=()=>{const used=new Set(slots.map(s=>s.dataset.n));const pool=Object.keys(IMG).filter(n=>!used.has(n)&&!spoil(n));return pool.length?pool[Math.floor(Math.random()*pool.length)]:null};
+ const swap=s=>{const n=pick();s.classList.remove("on");setTimeout(()=>{if(!n)return;const im=s.querySelector("img");im.onload=()=>s.classList.add("on");s.dataset.n=n;im.src=IMG[n];s.querySelector("figcaption").textContent=n},1200)};
+ slots.forEach((s,k)=>setTimeout(()=>{swap(s);setInterval(()=>swap(s),11000+k*1300)},k*600))}
+sideArt();
+const setDev=on=>{save.dev=!!on;persist();render()};
+if(save.dev&&!DEV_BUILD){save.dev=false;persist()}
+render();tick();
+</script>
+<audio id="bgm" loop preload="none" src="music.mp3"></audio>
+</body>
+</html>

@@ -1,0 +1,18 @@
+MONSTERDLE - putting it online with Cloudflare Pages (free)
+
+1. Sign in at dash.cloudflare.com (make a free account if you need one).
+2. Go to Workers & Pages > Create > Pages > "Upload assets" (Direct Upload).
+3. Name the project (for example "monsterdle"). This gives you monsterdle.pages.dev.
+4. Drag in THE CONTENTS of this folder (index.html must be at the top level, not inside another folder).
+5. Click Deploy. The game is live in about a minute.
+
+Your own domain (optional): in the project, open Custom domains > Set up a custom domain and follow the steps.
+
+After you have the final address:
+- Share links already use whatever address the game is opened from, so nothing to change there.
+- Social previews: some sites (Facebook, Discord, X) need a full address for the preview image.
+  In index.html, change content="thumb.jpg" to content="https://YOUR-ADDRESS/thumb.jpg" (twice: og:image and the line below it if present).
+
+Updating later: upload the new folder contents to the same project; players keep their progress.
+
+The _headers file sets caching and security rules for Cloudflare. Leave it in.
